@@ -1,8 +1,7 @@
 /**
- * Mini's Bakery — Native Motion & Scroll Choreography Module
- * Pure Vanilla ES6+, Web Animations API (WAAPI), IntersectionObserver, and requestAnimationFrame.
- * Adapted from Telo3 AI motion-easing, scroll-scenes, cinematic-systems & cursor-choreography patterns.
- * Resting state stays visible in CSS; WAAPI handles smooth entrance choreography.
+ * Mini's Bakery — Telo3 AI Scroll-to-Explore & Custom Cursor Engine
+ * Pure Vanilla ES6+, Web Animations API (WAAPI), IntersectionObserver & requestAnimationFrame.
+ * Zero external libraries; full prefers-reduced-motion and touch-device fallbacks.
  */
 
 (function () {
@@ -10,12 +9,213 @@
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointerQuery = window.matchMedia(
-    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)"
   );
 
-  // 1. Semantic Scroll Reveal Controller (Telo3 mountReveal + stagger + clip-path wipes via WAAPI)
+  // 1. Telo3 Custom Cursor Core (Dot + Velocity-Stretched Ring + Contextual Labels)
+  function mountCursorCore() {
+    if (!finePointerQuery.matches) return () => {};
+
+    const doc = document;
+    const html = doc.documentElement;
+    const ctrl = new AbortController();
+    const sig = { passive: true, signal: ctrl.signal };
+
+    const layer = doc.createElement("div");
+    layer.className = "bakery-cursor-layer";
+    layer.setAttribute("aria-hidden", "true");
+
+    const ring = doc.createElement("div");
+    ring.className = "bakery-cursor-ring";
+    const labelEl = doc.createElement("span");
+    labelEl.className = "bakery-cursor-label";
+    ring.appendChild(labelEl);
+
+    const dot = doc.createElement("div");
+    dot.className = "bakery-cursor-dot";
+
+    layer.append(ring, dot);
+    doc.body.appendChild(layer);
+    html.classList.add("has-bakery-cursor");
+
+    let tx = window.innerWidth / 2;
+    let ty = window.innerHeight / 2;
+    let dx = tx;
+    let dy = ty;
+    let rx = tx;
+    let ry = ty;
+    let px = tx;
+    let py = ty;
+    let angle = 0;
+    let press = 0;
+    let raf = 0;
+    let seen = false;
+    let disposed = false;
+
+    const nativeSelector = "input, textarea, select, [contenteditable], .modal.open";
+
+    function frame() {
+      raf = 0;
+      if (disposed) return;
+
+      dx += (tx - dx) * 0.42;
+      dy += (ty - dy) * 0.42;
+      rx += (tx - rx) * 0.18;
+      ry += (ty - ry) * 0.18;
+
+      const vx = tx - px;
+      const vy = ty - py;
+      px = tx;
+      py = ty;
+
+      const speed = Math.min(1, Math.hypot(vx, vy) / 42);
+      if (speed > 0.025) {
+        const targetAngle = (Math.atan2(vy, vx) * 180) / Math.PI;
+        const delta = ((targetAngle - angle + 540) % 360) - 180;
+        angle += delta * 0.22;
+      }
+
+      press = Math.max(0, press - 0.09);
+      const isMorph = ring.classList.contains("is-labeled");
+      const stretch = isMorph ? 1 : 1 + speed * 0.35;
+
+      dot.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(1 - press * 0.35).toFixed(3)})`;
+      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${(stretch - press * 0.2).toFixed(3)}, ${(1 / stretch + press * 0.08).toFixed(3)})`;
+
+      if (Math.hypot(tx - rx, ty - ry) > 0.4 || speed > 0.02 || press > 0) {
+        raf = window.requestAnimationFrame(frame);
+      }
+    }
+
+    function kick() {
+      if (!raf && !disposed) raf = window.requestAnimationFrame(frame);
+    }
+
+    function onMove(e) {
+      if (e.pointerType === "touch") {
+        layer.classList.remove("is-visible");
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest(nativeSelector)) {
+        layer.classList.remove("is-visible");
+        return;
+      }
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!seen) {
+        seen = true;
+        dx = rx = px = tx;
+        dy = ry = py = ty;
+      }
+      layer.classList.add("is-visible");
+      kick();
+    }
+
+    function onOver(e) {
+      const t = e.target;
+      if (t && t.closest && t.closest(nativeSelector)) {
+        layer.classList.remove("is-visible");
+        ring.classList.remove("is-labeled", "is-interactive");
+        labelEl.textContent = "";
+        return;
+      }
+
+      const cursorEl = t && t.closest ? t.closest("[data-cursor]") : null;
+      const customLabel = cursorEl ? cursorEl.getAttribute("data-cursor") : "";
+
+      if (customLabel) {
+        ring.classList.add("is-labeled");
+        ring.classList.remove("is-interactive");
+        labelEl.textContent = customLabel;
+      } else if (t && t.closest && t.closest("a, button, summary, label.addon-chip, .faq-trigger")) {
+        ring.classList.remove("is-labeled");
+        ring.classList.add("is-interactive");
+        labelEl.textContent = "";
+      } else {
+        ring.classList.remove("is-labeled", "is-interactive");
+        labelEl.textContent = "";
+      }
+      kick();
+    }
+
+    function onDown() {
+      press = 1;
+      kick();
+    }
+
+    function hide() {
+      layer.classList.remove("is-visible");
+    }
+
+    function cleanup() {
+      if (disposed) return;
+      disposed = true;
+      ctrl.abort();
+      if (raf) window.cancelAnimationFrame(raf);
+      html.classList.remove("has-bakery-cursor");
+      layer.remove();
+    }
+
+    doc.addEventListener("pointermove", onMove, sig);
+    doc.addEventListener("pointerover", onOver, sig);
+    doc.addEventListener("pointerdown", onDown, sig);
+    doc.addEventListener("pointerleave", hide, sig);
+    window.addEventListener("blur", hide, { signal: ctrl.signal });
+    finePointerQuery.addEventListener("change", () => {
+      if (!finePointerQuery.matches) cleanup();
+    }, { signal: ctrl.signal });
+
+    return cleanup;
+  }
+
+  // 2. Semantic Scroll Reveal Controller (Words Split + Curtain Wipe + Staggered Cards via WAAPI)
   function createRevealController() {
     let io = null;
+
+    function animateWords(el, delayMs) {
+      const originalText = el.textContent;
+      if (!originalText.trim()) return;
+      el.setAttribute("aria-label", originalText);
+
+      const frag = document.createDocumentFragment();
+      const inners = [];
+
+      originalText.split(/(\s+)/).forEach((token) => {
+        if (/^\s+$/.test(token)) {
+          frag.appendChild(document.createTextNode(token));
+          return;
+        }
+        const clip = document.createElement("span");
+        clip.className = "w-clip";
+        const inner = document.createElement("span");
+        inner.className = "w-inner";
+        inner.textContent = token;
+        clip.appendChild(inner);
+        frag.appendChild(clip);
+        inners.push(inner);
+      });
+
+      el.replaceChildren(frag);
+      inners.forEach((inner, i) => {
+        inner.animate(
+          [
+            { opacity: 0, transform: "translateY(105%) rotate(1.5deg)" },
+            { opacity: 1, transform: "translateY(0) rotate(0deg)" }
+          ],
+          {
+            duration: 680,
+            delay: delayMs + Math.min(i * 42, 260),
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "both"
+          }
+        );
+      });
+
+      // Restore clean plain text node after animation settles so DOM remains crisp
+      window.setTimeout(() => {
+        if (el.isConnected) el.textContent = originalText;
+      }, delayMs + Math.min(inners.length * 42, 260) + 720);
+    }
 
     function animateElement(el, delayMs) {
       if (el.dataset.fxRevealed) return;
@@ -30,11 +230,11 @@
       if (wipeMode !== null) {
         el.animate(
           [
-            { clipPath: "inset(10% 0 0 0)", opacity: 0.78, transform: "translateY(12px)" },
+            { clipPath: "inset(12% 0 0 0)", opacity: 0.78, transform: "translateY(12px)" },
             { clipPath: "inset(0 0 0 0)", opacity: 1, transform: "translateY(0)" }
           ],
           {
-            duration: 820,
+            duration: 840,
             delay: delayMs,
             easing: "cubic-bezier(0.16, 1, 0.3, 1)",
             fill: "both"
@@ -43,15 +243,20 @@
         const img = el.querySelector("img");
         if (img) {
           img.animate(
-            [{ transform: "scale(1.05)" }, { transform: "scale(1)" }],
+            [{ transform: "scale(1.06)" }, { transform: "scale(1)" }],
             {
-              duration: 900,
+              duration: 940,
               delay: delayMs,
               easing: "cubic-bezier(0.19, 1, 0.22, 1)",
               fill: "both"
             }
           );
         }
+        return;
+      }
+
+      if (revealMode === "words") {
+        animateWords(el, delayMs);
         return;
       }
 
@@ -76,7 +281,11 @@
         }
       }
 
-      const isCard = el.classList.contains("product-card") || el.classList.contains("hamper-card") || el.classList.contains("testimonial-card");
+      const isCard =
+        el.classList.contains("product-card") ||
+        el.classList.contains("hamper-card") ||
+        el.classList.contains("testimonial-card");
+
       el.animate(
         isCard
           ? [
@@ -148,35 +357,6 @@
     return { observe, showAll };
   }
 
-  // 2. Top Header Reading Progress Rail
-  function mountScrollProgress() {
-    const rail = document.getElementById("scrollProgressRail");
-    if (!rail) return () => {};
-
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const docEl = document.documentElement;
-      const maxScroll = docEl.scrollHeight - window.innerHeight;
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-      rail.style.transform = `scaleX(${progress.toFixed(4)})`;
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    update();
-
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }
-
   // 3. Active Section Navigation Tracking
   function mountActiveNav() {
     const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
@@ -219,34 +399,58 @@
     };
   }
 
-  // 4. Bounded Parallax Depth & Subtle Scroll-Driven Showcase Scale
-  function mountScrollDepth(root = document, maxOffset = 20) {
+  // 4. Unified Scroll Choreography Engine (Progress Rail + Scroll Cue + Parallax + Typography Drift)
+  function mountScrollChoreography(root = document, maxOffset = 20) {
+    const rail = document.getElementById("scrollProgressRail");
+    const cue = document.getElementById("scrollExploreCue");
     const layers = Array.from(root.querySelectorAll("[data-depth]"));
     const zoomTargets = Array.from(root.querySelectorAll("[data-scroll-zoom] img"));
-    if (!layers.length && !zoomTargets.length) return () => {};
+    const scenes = Array.from(root.querySelectorAll("[data-scroll-scene]"));
+
+    scenes.forEach((scene) => {
+      scene.querySelectorAll("[data-scroll-x]").forEach((el) => {
+        el.style.setProperty("--scroll-x-dir", el.getAttribute("data-scroll-x") || "1");
+      });
+    });
 
     let raf = 0;
 
-    const reset = () => {
+    const resetTransforms = () => {
       layers.forEach((el) => {
         el.style.transform = "";
       });
       zoomTargets.forEach((img) => {
         img.style.transform = "";
       });
+      scenes.forEach((scene) => {
+        scene.style.setProperty("--scroll-p", "0.5");
+      });
     };
 
     const tick = () => {
       raf = 0;
+      const winH = window.innerHeight;
+      const docEl = document.documentElement;
+      const maxScroll = docEl.scrollHeight - winH;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+
+      if (rail) {
+        rail.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+      if (cue) {
+        cue.classList.toggle("is-hidden", window.scrollY > 110);
+      }
+
       if (!finePointerQuery.matches || window.innerWidth < 1020) {
-        reset();
+        resetTransforms();
         return;
       }
-      const mid = window.innerHeight / 2;
+
+      const mid = winH / 2;
 
       layers.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return;
+        if (rect.bottom < -120 || rect.top > winH + 120) return;
         const offset = (rect.top + rect.height / 2 - mid) / mid;
         const depth = parseFloat(el.dataset.depth) || 0.14;
         const y = Math.max(-maxOffset, Math.min(maxOffset, -offset * maxOffset * depth * 2));
@@ -255,10 +459,17 @@
 
       zoomTargets.forEach((img) => {
         const rect = img.getBoundingClientRect();
-        if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
+        if (rect.bottom < -80 || rect.top > winH + 80) return;
         const dist = Math.abs(rect.top + rect.height / 2 - mid) / mid;
         const scale = 1 + Math.max(0, 1 - Math.min(1, dist)) * 0.025;
         img.style.transform = `scale(${scale.toFixed(4)})`;
+      });
+
+      scenes.forEach((scene) => {
+        const rect = scene.getBoundingClientRect();
+        if (rect.bottom < -60 || rect.top > winH + 60) return;
+        const p = Math.min(1, Math.max(0, (winH - rect.top) / (winH + rect.height)));
+        scene.style.setProperty("--scroll-p", p.toFixed(3));
       });
     };
 
@@ -275,15 +486,16 @@
       if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      reset();
+      resetTransforms();
     };
   }
 
-  // 5. Soft Local Pointer Spotlight (Telo3 mountPointerField)
+  // 5. Soft Local Pointer Spotlight & Subtle Lead Card Tilt (Telo3 mountPointerField)
   function mountPointerField(surface) {
     if (!surface) return () => {};
     const controller = new AbortController();
     const opts = { passive: true, signal: controller.signal };
+    const isTilt = surface.hasAttribute("data-tilt");
     let raf = 0;
     let latest = null;
 
@@ -294,6 +506,10 @@
       surface.style.setProperty("--fx-x", "50%");
       surface.style.setProperty("--fx-y", "50%");
       surface.style.setProperty("--fx-active", "0");
+      if (isTilt) {
+        surface.style.setProperty("--fx-rx", "0deg");
+        surface.style.setProperty("--fx-ry", "0deg");
+      }
     };
 
     const paint = () => {
@@ -309,6 +525,10 @@
       surface.style.setProperty("--fx-x", `${(nx * 100).toFixed(1)}%`);
       surface.style.setProperty("--fx-y", `${(ny * 100).toFixed(1)}%`);
       surface.style.setProperty("--fx-active", "1");
+      if (isTilt) {
+        surface.style.setProperty("--fx-rx", `${(-(ny - 0.5) * 4.2).toFixed(2)}deg`);
+        surface.style.setProperty("--fx-ry", `${((nx - 0.5) * 4.2).toFixed(2)}deg`);
+      }
     };
 
     surface.addEventListener(
@@ -406,9 +626,9 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    mountScrollProgress();
+    mountCursorCore();
     mountActiveNav();
-    mountScrollDepth(document);
+    mountScrollChoreography(document);
     window.BAKERY_FX.mountPointerFields(document);
     document.querySelectorAll("[data-magnetic]").forEach((el) => mountMagnetic(el));
     revealCtrl.observe(document);

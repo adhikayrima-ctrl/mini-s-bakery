@@ -272,8 +272,8 @@
         const wished = state.wishlist.includes(p.id);
         const isLead = state.category === "all" && !state.search && idx === 0;
         return `
-          <article class="product-card ${isLead ? "product-card--lead" : ""}" data-reveal>
-            <div class="product-media" data-fx>
+          <article class="product-card ${isLead ? "product-card--lead" : ""}" data-reveal ${isLead ? "data-fx data-tilt" : ""}>
+            <div class="product-media" ${isLead ? 'data-cursor="Featured"' : 'data-fx data-cursor="View"'}>
               <div class="fx-light" aria-hidden="true"></div>
               <img src="${p.image}" alt="${p.name}" loading="lazy" />
               ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
@@ -558,8 +558,9 @@
     grid.innerHTML = DATA.hampers
       .map(
         (h, index) => `
-        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""}" data-reveal>
-          <div class="hamper-media" data-wipe>
+        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""}" data-reveal ${index === 0 ? "data-fx data-tilt" : ""}>
+          <div class="hamper-media" data-wipe data-cursor="Explore" ${index === 0 ? "" : "data-fx"}>
+            <div class="fx-light" aria-hidden="true"></div>
             <img src="${h.image}" alt="${h.title}" loading="lazy" />
           </div>
           <div class="hamper-body">
@@ -593,6 +594,11 @@
         }
       });
     });
+
+    if (window.BAKERY_FX) {
+      window.BAKERY_FX.observeReveals(grid);
+      window.BAKERY_FX.mountPointerFields(grid);
+    }
   }
 
   // Custom Cake Price Calculator

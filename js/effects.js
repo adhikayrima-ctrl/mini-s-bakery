@@ -1,363 +1,49 @@
 /**
- * Mini's Bakery — Telo3 AI Scroll-to-Explore & Custom Cursor Engine
- * Pure Vanilla ES6+, Web Animations API (WAAPI), IntersectionObserver & requestAnimationFrame.
- * Zero external libraries; full prefers-reduced-motion and touch-device fallbacks.
+ * Mini's Bakery — Telo3 AI Desktop 3-Phase Scroll Choreography Engine
+ * Pure Vanilla ES6+, IntersectionObserver, WAAPI & single-RAF scroll-scrub engine.
+ * Every major desktop section supports continuous, bidirectional Entering / Active / Exiting phases.
+ * Mobile & reduced-motion viewports preserve static, untouched flow.
  */
 
 (function () {
   "use strict";
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const desktopMotionQuery = window.matchMedia(
+    "(min-width: 1020px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+  );
+  const mobileMotionQuery = window.matchMedia(
+    "(max-width: 1019px) and (prefers-reduced-motion: no-preference)"
+  );
   const finePointerQuery = window.matchMedia(
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)"
   );
 
-  // 1. Telo3 Custom Cursor Core (Dot + Velocity-Stretched Ring + Contextual Labels)
-  function mountCursorCore() {
-    if (!finePointerQuery.matches) return () => {};
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const smoothstep = (t) => t * t * (3 - 2 * t);
 
-    const doc = document;
-    const html = doc.documentElement;
-    const ctrl = new AbortController();
-    const sig = { passive: true, signal: ctrl.signal };
+  // 1. Telo3 Scene Hue Travel (mountSceneHue)
+  function mountSceneHue() {
+    if (reducedMotionQuery.matches || !("IntersectionObserver" in window)) return () => {};
+    const scenes = Array.from(document.querySelectorAll("[data-scene]"));
+    if (!scenes.length) return () => {};
 
-    const layer = doc.createElement("div");
-    layer.className = "bakery-cursor-layer";
-    layer.setAttribute("aria-hidden", "true");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const bg = entry.target.getAttribute("data-bg");
+          if (bg) document.documentElement.style.setProperty("--scene-bg", bg);
+        });
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0 }
+    );
 
-    const ring = doc.createElement("div");
-    ring.className = "bakery-cursor-ring";
-    const labelEl = doc.createElement("span");
-    labelEl.className = "bakery-cursor-label";
-    ring.appendChild(labelEl);
-
-    const dot = doc.createElement("div");
-    dot.className = "bakery-cursor-dot";
-
-    layer.append(ring, dot);
-    doc.body.appendChild(layer);
-    html.classList.add("has-bakery-cursor");
-
-    let tx = window.innerWidth / 2;
-    let ty = window.innerHeight / 2;
-    let dx = tx;
-    let dy = ty;
-    let rx = tx;
-    let ry = ty;
-    let px = tx;
-    let py = ty;
-    let angle = 0;
-    let press = 0;
-    let raf = 0;
-    let seen = false;
-    let disposed = false;
-
-    const nativeSelector = "input, textarea, select, [contenteditable], .modal.open";
-
-    function frame() {
-      raf = 0;
-      if (disposed) return;
-
-      dx += (tx - dx) * 0.42;
-      dy += (ty - dy) * 0.42;
-      rx += (tx - rx) * 0.18;
-      ry += (ty - ry) * 0.18;
-
-      const vx = tx - px;
-      const vy = ty - py;
-      px = tx;
-      py = ty;
-
-      const speed = Math.min(1, Math.hypot(vx, vy) / 42);
-      if (speed > 0.025) {
-        const targetAngle = (Math.atan2(vy, vx) * 180) / Math.PI;
-        const delta = ((targetAngle - angle + 540) % 360) - 180;
-        angle += delta * 0.22;
-      }
-
-      press = Math.max(0, press - 0.09);
-      const isMorph = ring.classList.contains("is-labeled");
-      const stretch = isMorph ? 1 : 1 + speed * 0.35;
-
-      dot.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(1 - press * 0.35).toFixed(3)})`;
-      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${(stretch - press * 0.2).toFixed(3)}, ${(1 / stretch + press * 0.08).toFixed(3)})`;
-
-      if (Math.hypot(tx - rx, ty - ry) > 0.4 || speed > 0.02 || press > 0) {
-        raf = window.requestAnimationFrame(frame);
-      }
-    }
-
-    function kick() {
-      if (!raf && !disposed) raf = window.requestAnimationFrame(frame);
-    }
-
-    function onMove(e) {
-      if (e.pointerType === "touch") {
-        layer.classList.remove("is-visible");
-        return;
-      }
-      if (e.target && e.target.closest && e.target.closest(nativeSelector)) {
-        layer.classList.remove("is-visible");
-        return;
-      }
-      tx = e.clientX;
-      ty = e.clientY;
-      if (!seen) {
-        seen = true;
-        dx = rx = px = tx;
-        dy = ry = py = ty;
-      }
-      layer.classList.add("is-visible");
-      kick();
-    }
-
-    function onOver(e) {
-      const t = e.target;
-      if (t && t.closest && t.closest(nativeSelector)) {
-        layer.classList.remove("is-visible");
-        ring.classList.remove("is-labeled", "is-interactive");
-        labelEl.textContent = "";
-        return;
-      }
-
-      const cursorEl = t && t.closest ? t.closest("[data-cursor]") : null;
-      const customLabel = cursorEl ? cursorEl.getAttribute("data-cursor") : "";
-
-      if (customLabel) {
-        ring.classList.add("is-labeled");
-        ring.classList.remove("is-interactive");
-        labelEl.textContent = customLabel;
-      } else if (t && t.closest && t.closest("a, button, summary, label.addon-chip, .faq-trigger")) {
-        ring.classList.remove("is-labeled");
-        ring.classList.add("is-interactive");
-        labelEl.textContent = "";
-      } else {
-        ring.classList.remove("is-labeled", "is-interactive");
-        labelEl.textContent = "";
-      }
-      kick();
-    }
-
-    function onDown() {
-      press = 1;
-      kick();
-    }
-
-    function hide() {
-      layer.classList.remove("is-visible");
-    }
-
-    function cleanup() {
-      if (disposed) return;
-      disposed = true;
-      ctrl.abort();
-      if (raf) window.cancelAnimationFrame(raf);
-      html.classList.remove("has-bakery-cursor");
-      layer.remove();
-    }
-
-    doc.addEventListener("pointermove", onMove, sig);
-    doc.addEventListener("pointerover", onOver, sig);
-    doc.addEventListener("pointerdown", onDown, sig);
-    doc.addEventListener("pointerleave", hide, sig);
-    window.addEventListener("blur", hide, { signal: ctrl.signal });
-    finePointerQuery.addEventListener("change", () => {
-      if (!finePointerQuery.matches) cleanup();
-    }, { signal: ctrl.signal });
-
-    return cleanup;
+    scenes.forEach((s) => io.observe(s));
+    return () => io.disconnect();
   }
 
-  // 2. Semantic Scroll Reveal Controller (Words Split + Curtain Wipe + Staggered Cards via WAAPI)
-  function createRevealController() {
-    let io = null;
-
-    function animateWords(el, delayMs) {
-      const originalText = el.textContent;
-      if (!originalText.trim()) return;
-      el.setAttribute("aria-label", originalText);
-
-      const frag = document.createDocumentFragment();
-      const inners = [];
-
-      originalText.split(/(\s+)/).forEach((token) => {
-        if (/^\s+$/.test(token)) {
-          frag.appendChild(document.createTextNode(token));
-          return;
-        }
-        const clip = document.createElement("span");
-        clip.className = "w-clip";
-        const inner = document.createElement("span");
-        inner.className = "w-inner";
-        inner.textContent = token;
-        clip.appendChild(inner);
-        frag.appendChild(clip);
-        inners.push(inner);
-      });
-
-      el.replaceChildren(frag);
-      inners.forEach((inner, i) => {
-        inner.animate(
-          [
-            { opacity: 0, transform: "translateY(105%) rotate(1.5deg)" },
-            { opacity: 1, transform: "translateY(0) rotate(0deg)" }
-          ],
-          {
-            duration: 680,
-            delay: delayMs + Math.min(i * 42, 260),
-            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-            fill: "both"
-          }
-        );
-      });
-
-      // Restore clean plain text node after animation settles so DOM remains crisp
-      window.setTimeout(() => {
-        if (el.isConnected) el.textContent = originalText;
-      }, delayMs + Math.min(inners.length * 42, 260) + 720);
-    }
-
-    function animateElement(el, delayMs) {
-      if (el.dataset.fxRevealed) return;
-      el.dataset.fxRevealed = "1";
-      el.classList.add("is-in");
-
-      if (reducedMotionQuery.matches || typeof el.animate !== "function") return;
-
-      const revealMode = el.getAttribute("data-reveal");
-      const wipeMode = el.getAttribute("data-wipe");
-
-      if (wipeMode !== null) {
-        el.animate(
-          [
-            { clipPath: "inset(12% 0 0 0)", opacity: 0.78, transform: "translateY(12px)" },
-            { clipPath: "inset(0 0 0 0)", opacity: 1, transform: "translateY(0)" }
-          ],
-          {
-            duration: 840,
-            delay: delayMs,
-            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-            fill: "both"
-          }
-        );
-        const img = el.querySelector("img");
-        if (img) {
-          img.animate(
-            [{ transform: "scale(1.06)" }, { transform: "scale(1)" }],
-            {
-              duration: 940,
-              delay: delayMs,
-              easing: "cubic-bezier(0.19, 1, 0.22, 1)",
-              fill: "both"
-            }
-          );
-        }
-        return;
-      }
-
-      if (revealMode === "words") {
-        animateWords(el, delayMs);
-        return;
-      }
-
-      if (revealMode === "rise") {
-        const children = Array.from(el.children);
-        if (children.length) {
-          children.forEach((child, i) => {
-            child.animate(
-              [
-                { opacity: 0, transform: "translateY(12px)" },
-                { opacity: 1, transform: "translateY(0)" }
-              ],
-              {
-                duration: 540,
-                delay: delayMs + Math.min(i * 65, 240),
-                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-                fill: "both"
-              }
-            );
-          });
-          return;
-        }
-      }
-
-      const isCard =
-        el.classList.contains("product-card") ||
-        el.classList.contains("hamper-card") ||
-        el.classList.contains("testimonial-card");
-
-      el.animate(
-        isCard
-          ? [
-              { opacity: 0, transform: "translateY(18px) scale(0.985)" },
-              { opacity: 1, transform: "translateY(0) scale(1)" }
-            ]
-          : [
-              { opacity: 0, transform: "translateY(16px)" },
-              { opacity: 1, transform: "translateY(0)" }
-            ],
-        {
-          duration: isCard ? 660 : 620,
-          delay: delayMs,
-          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-          fill: "both"
-        }
-      );
-    }
-
-    function showAll(root = document) {
-      root.querySelectorAll("[data-reveal], [data-wipe]").forEach((el) => {
-        el.dataset.fxRevealed = "1";
-        el.classList.add("is-in");
-      });
-    }
-
-    function observe(root = document) {
-      const targets = Array.from(root.querySelectorAll("[data-reveal], [data-wipe]"));
-      if (!targets.length) return;
-
-      if (reducedMotionQuery.matches || !("IntersectionObserver" in window)) {
-        showAll(root);
-        return;
-      }
-
-      if (!io) {
-        io = new IntersectionObserver(
-          (entries) => {
-            const perParent = new Map();
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const parent = entry.target.parentElement || document.body;
-              if (!perParent.has(parent)) perParent.set(parent, []);
-              perParent.get(parent).push(entry.target);
-              io.unobserve(entry.target);
-            });
-
-            perParent.forEach((els) => {
-              els.forEach((el, idx) => {
-                animateElement(el, Math.min(idx * 55, 220));
-              });
-            });
-          },
-          { threshold: 0.08, rootMargin: "0px 0px -3% 0px" }
-        );
-      }
-
-      targets.forEach((el) => {
-        if (!el.dataset.fxRevealed) {
-          io.observe(el);
-        }
-      });
-    }
-
-    reducedMotionQuery.addEventListener("change", () => {
-      if (reducedMotionQuery.matches) showAll(document);
-    });
-
-    return { observe, showAll };
-  }
-
-  // 3. Active Section Navigation Tracking
+  // 2. Telo3 Active Section Navigation Tracking
   function mountActiveNav() {
     const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
     if (!navLinks.length || !("IntersectionObserver" in window)) return () => {};
@@ -399,98 +85,396 @@
     };
   }
 
-  // 4. Unified Scroll Choreography Engine (Progress Rail + Scroll Cue + Parallax + Typography Drift)
-  function mountScrollChoreography(root = document, maxOffset = 20) {
+  // 3. Telo3 Accessible Split-Word Hero Reveal (creative-stack.md pattern)
+  function mountHeroWordSplit() {
+    const title = document.querySelector(".hero-title");
+    if (!title || !desktopMotionQuery.matches || title.dataset.splitDone) return;
+    title.dataset.splitDone = "1";
+
+    const fullText = title.textContent.replace(/\s+/g, " ").trim();
+    title.setAttribute("aria-label", fullText);
+
+    const originalNodes = Array.from(title.childNodes);
+    const fragment = document.createDocumentFragment();
+    const inners = [];
+
+    function appendWrappedWords(text, extraClass) {
+      const tokens = text.split(/(\s+)/);
+      for (const token of tokens) {
+        if (!token) continue;
+        if (/^\s+$/.test(token)) {
+          fragment.appendChild(document.createTextNode(" "));
+          continue;
+        }
+        const clip = document.createElement("span");
+        clip.className = "w-clip";
+        clip.setAttribute("aria-hidden", "true");
+
+        const inner = document.createElement("span");
+        inner.className = extraClass ? `w-inner ${extraClass}` : "w-inner";
+        inner.textContent = token;
+
+        clip.appendChild(inner);
+        fragment.appendChild(clip);
+        inners.push(inner);
+      }
+    }
+
+    originalNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        appendWrappedWords(node.textContent, "");
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        appendWrappedWords(node.textContent, node.className || "");
+      }
+    });
+
+    title.replaceChildren(fragment);
+
+    inners.forEach((el, idx) => {
+      if (typeof el.animate === "function") {
+        el.animate(
+          [
+            { transform: "translate3d(0, 112%, 0) rotate(2.5deg)" },
+            { transform: "translate3d(0, 0%, 0) rotate(0deg)" }
+          ],
+          {
+            duration: 840,
+            delay: idx * 55,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "both"
+          }
+        );
+      }
+    });
+  }
+
+  // 4. Telo3 Tabular Ledger Counters (Swiss International pattern)
+  function mountLedgerCounters() {
+    const counters = Array.from(document.querySelectorAll("[data-count-to]"));
+    if (!counters.length || reducedMotionQuery.matches || !("IntersectionObserver" in window)) return () => {};
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+
+          const target = parseFloat(el.getAttribute("data-count-to")) || 0;
+          const decimals = parseInt(el.getAttribute("data-count-decimals") || "0", 10);
+          const suffix = el.getAttribute("data-count-suffix") || "";
+          const start = performance.now();
+          const duration = 850;
+
+          function step(now) {
+            const t = clamp01((now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const val = target * eased;
+            const formatted =
+              decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString("en-IN");
+            el.textContent = `${formatted}${suffix}`;
+            if (t < 1) window.requestAnimationFrame(step);
+          }
+
+          window.requestAnimationFrame(step);
+        });
+      },
+      { threshold: 0.35 }
+    );
+
+    counters.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }
+
+  // 5. Continuous Desktop 3-Phase Scroll Choreography Engine (Entering -> Active -> Exiting)
+  function createScrollEngine() {
     const rail = document.getElementById("scrollProgressRail");
     const cue = document.getElementById("scrollExploreCue");
-    const layers = Array.from(root.querySelectorAll("[data-depth]"));
-    const zoomTargets = Array.from(root.querySelectorAll("[data-scroll-zoom] img"));
-    const scenes = Array.from(root.querySelectorAll("[data-scroll-scene]"));
 
-    scenes.forEach((scene) => {
-      scene.querySelectorAll("[data-scroll-x]").forEach((el) => {
-        el.style.setProperty("--scroll-x-dir", el.getAttribute("data-scroll-x") || "1");
-      });
-    });
+    const heroSection = document.querySelector(".hero");
+    const heroCopy = document.querySelector(".hero-copy-col");
+    const heroArch = document.querySelector(".hero-arch-plate");
+    const heroInset = document.querySelector(".hero-inset-plate");
+    const heroLedger = document.querySelector(".hero-ledger");
+
+    const catalogControls = document.querySelector(".catalog-controls");
+    const summaryCard = document.querySelector(".summary-card");
+    const bulkFormWrap = document.querySelector(".bulk-form-wrap");
+    const aboutCopyItems = Array.from(document.querySelectorAll(".about-copy > *"));
+
+    let splitHeads = [];
+    let cards = [];
+    let mediaClips = [];
+    let blocks = [];
+    let specItems = [];
+    let wipes = [];
+    let quotes = [];
+    let quoteCards = [];
+    let faqItems = [];
+    let contactCards = [];
+    let depthLayers = [];
+    let zoomImages = [];
+    let footerWordmark = null;
 
     let raf = 0;
 
-    const resetTransforms = () => {
-      layers.forEach((el) => {
+    function collectTargets() {
+      splitHeads = Array.from(document.querySelectorAll("[data-scroll-scene]"));
+      cards = Array.from(document.querySelectorAll("[data-scrub-card]"));
+      mediaClips = Array.from(document.querySelectorAll("[data-scrub-media]"));
+      blocks = Array.from(document.querySelectorAll("[data-scrub-block]"));
+      specItems = Array.from(document.querySelectorAll("[data-scrub-list] li"));
+      wipes = Array.from(document.querySelectorAll("[data-scrub-wipe]"));
+      quotes = Array.from(document.querySelectorAll("[data-scrub-quote]"));
+      quoteCards = Array.from(document.querySelectorAll("[data-scrub-quote-card]"));
+      faqItems = Array.from(document.querySelectorAll(".faq-item"));
+      contactCards = Array.from(document.querySelectorAll(".contact-card"));
+      depthLayers = Array.from(document.querySelectorAll("[data-depth]"));
+      zoomImages = Array.from(document.querySelectorAll("[data-scroll-zoom] img"));
+      footerWordmark = document.querySelector(".footer-wordmark");
+
+      splitHeads.forEach((scene) => {
+        scene.querySelectorAll("[data-scroll-x]").forEach((el) => {
+          el.style.setProperty("--scroll-x-dir", el.getAttribute("data-scroll-x") || "1");
+        });
+      });
+
+      cards.forEach((card, i) => {
+        // Assign lateral direction for twin hamper wing slides and visual cards
+        card.style.setProperty("--dir", i % 2 === 1 ? "-1" : "1");
+      });
+
+      quoteCards.forEach((card, i) => {
+        card.style.setProperty("--dir", i % 2 === 0 ? "-1" : "1");
+      });
+    }
+
+    /**
+     * Evaluates a target element into bidirectional 3-phase normalized values:
+     * - inVal  (0..1): 0 below bottom edge -> 1 as top reaches comfortable active height
+     * - outVal (0..1): 0 throughout readable viewport presence -> 1 only once bottom passes upper exit zone
+     */
+    function threePhase(el, winH, { enterOffset = 0, exitOffset = 0, exitTopRatio = 0.24 } = {}) {
+      const r = el.getBoundingClientRect();
+      const enterStart = winH * (0.98 + enterOffset);
+      const enterEnd = winH * (0.64 + enterOffset * 0.45);
+      const rawIn = enterStart > enterEnd ? (enterStart - r.top) / (enterStart - enterEnd) : 1;
+      const inVal = smoothstep(clamp01(rawIn));
+
+      const exitStart = winH * (exitTopRatio - exitOffset * 0.03);
+      const exitEnd = -winH * 0.08;
+      const rawOut = exitStart > exitEnd ? (exitStart - r.bottom) / (exitStart - exitEnd) : 0;
+      const outVal = smoothstep(clamp01(rawOut));
+
+      return { inVal, outVal, rect: r };
+    }
+
+    function applyPhase(el, inVal, outVal) {
+      el.style.setProperty("--in", inVal.toFixed(3));
+      el.style.setProperty("--out", outVal.toFixed(3));
+    }
+
+    function resetAllToNeutral() {
+      const phased = [
+        ...splitHeads,
+        ...cards,
+        ...mediaClips,
+        ...blocks,
+        ...specItems,
+        ...wipes,
+        ...quotes,
+        ...quoteCards,
+        ...faqItems,
+        ...contactCards,
+        ...aboutCopyItems,
+        catalogControls,
+        summaryCard,
+        bulkFormWrap,
+        footerWordmark,
+        heroCopy,
+        heroArch,
+        heroInset,
+        heroLedger
+      ].filter(Boolean);
+
+      phased.forEach((el) => {
+        el.style.setProperty("--in", "1");
+        el.style.setProperty("--out", "0");
+      });
+
+      if (heroSection) heroSection.style.setProperty("--hero-out", "0");
+      depthLayers.forEach((el) => {
+        el.style.setProperty("--depth-y", "0px");
         el.style.transform = "";
       });
-      zoomTargets.forEach((img) => {
-        img.style.transform = "";
-      });
-      scenes.forEach((scene) => {
-        scene.style.setProperty("--scroll-p", "0.5");
-      });
-    };
+      zoomImages.forEach((img) => (img.style.transform = ""));
+    }
 
-    const tick = () => {
+    function tick() {
       raf = 0;
-      const winH = window.innerHeight;
+      const winH = window.innerHeight || 900;
       const docEl = document.documentElement;
       const maxScroll = docEl.scrollHeight - winH;
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const scrollY = window.scrollY;
+      const docProgress = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
 
-      if (rail) {
-        rail.style.transform = `scaleX(${progress.toFixed(4)})`;
-      }
-      if (cue) {
-        cue.classList.toggle("is-hidden", window.scrollY > 110);
-      }
+      if (rail) rail.style.transform = `scaleX(${docProgress.toFixed(4)})`;
+      if (cue) cue.classList.toggle("is-hidden", scrollY > 90);
 
-      if (!finePointerQuery.matches || window.innerWidth < 1020) {
-        resetTransforms();
+      // Mobile & reduced motion: preserve native untouched layout
+      if (!desktopMotionQuery.matches) {
+        resetAllToNeutral();
         return;
       }
 
-      const mid = winH / 2;
+      // 1. Hero Exit Choreography (Entering handled on load; smooth bidirectional Exit on scroll)
+      if (heroSection) {
+        const hr = heroSection.getBoundingClientRect();
+        const heroOut = smoothstep(clamp01(-hr.top / Math.max(360, hr.height * 0.72)));
+        heroSection.style.setProperty("--hero-out", heroOut.toFixed(4));
+        if (heroCopy) applyPhase(heroCopy, 1, heroOut);
+        if (heroArch) applyPhase(heroArch, 1, heroOut);
+        if (heroInset) applyPhase(heroInset, 1, heroOut);
+        if (heroLedger) applyPhase(heroLedger, 1, heroOut);
+      }
 
-      layers.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > winH + 120) return;
-        const offset = (rect.top + rect.height / 2 - mid) / mid;
+      // 2. Bounded Depth & Image Zoom (Hero & About arch frames)
+      const mid = winH / 2;
+      depthLayers.forEach((el) => {
+        if (el === heroArch || el === heroInset) return;
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > winH + 120) return;
+        const off = (r.top + r.height / 2 - mid) / mid;
         const depth = parseFloat(el.dataset.depth) || 0.14;
-        const y = Math.max(-maxOffset, Math.min(maxOffset, -offset * maxOffset * depth * 2));
-        el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+        const y = Math.max(-24, Math.min(24, -off * 24 * depth * 2));
+        el.style.setProperty("--depth-y", `${y.toFixed(2)}px`);
       });
 
-      zoomTargets.forEach((img) => {
-        const rect = img.getBoundingClientRect();
-        if (rect.bottom < -80 || rect.top > winH + 80) return;
-        const dist = Math.abs(rect.top + rect.height / 2 - mid) / mid;
-        const scale = 1 + Math.max(0, 1 - Math.min(1, dist)) * 0.025;
+      zoomImages.forEach((img) => {
+        const r = img.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > winH + 80) return;
+        const dist = Math.abs(r.top + r.height / 2 - mid) / mid;
+        const scale = 1 + (1 - Math.min(1, dist)) * 0.035;
         img.style.transform = `scale(${scale.toFixed(4)})`;
       });
 
-      scenes.forEach((scene) => {
-        const rect = scene.getBoundingClientRect();
-        if (rect.bottom < -60 || rect.top > winH + 60) return;
-        const p = Math.min(1, Math.max(0, (winH - rect.top) / (winH + rect.height)));
-        scene.style.setProperty("--scroll-p", p.toFixed(3));
+      // 3. Split Section Headings (Horizontal opposing entry -> centered active -> smooth exit)
+      splitHeads.forEach((scene) => {
+        const p = threePhase(scene, winH, { enterOffset: 0.01, exitOffset: 0, exitTopRatio: 0.15 });
+        applyPhase(scene, p.inVal, p.outVal);
       });
-    };
 
-    const onScroll = () => {
+      // 4. Catalogue Controls & Product Cards + Asymmetric Hampers (Individual stagger & 3D deck)
+      if (catalogControls) {
+        const p = threePhase(catalogControls, winH, { enterOffset: 0.01, exitOffset: 0 });
+        applyPhase(catalogControls, p.inVal, p.outVal);
+      }
+
+      cards.forEach((card) => {
+        const idx = parseInt(card.getAttribute("data-scrub-card") || "0", 10);
+        const col = idx === 0 ? 0 : idx % 3;
+        const p = threePhase(card, winH, { enterOffset: col * 0.055, exitOffset: col * 0.5 });
+        applyPhase(card, p.inVal, p.outVal);
+      });
+
+      mediaClips.forEach((media) => {
+        const p = threePhase(media, winH, { enterOffset: 0.02, exitOffset: 0 });
+        applyPhase(media, p.inVal, p.outVal);
+      });
+
+      // 5. Customised Cake Studio (Cascading form blocks + Sticky Slip)
+      blocks.forEach((block) => {
+        const step = parseInt(block.getAttribute("data-scrub-block") || "0", 10);
+        const p = threePhase(block, winH, { enterOffset: step * 0.035, exitOffset: step * 0.4 });
+        applyPhase(block, p.inVal, p.outVal);
+      });
+
+      if (summaryCard) {
+        const customSection = document.getElementById("custom-cake");
+        if (customSection) {
+          const sr = customSection.getBoundingClientRect();
+          const enterEnd = winH * 0.68;
+          const enterIn = smoothstep(clamp01((winH * 0.98 - sr.top) / (winH * 0.98 - enterEnd)));
+          const secOut = smoothstep(clamp01((winH * 0.34 - sr.bottom) / (winH * 0.34)));
+          applyPhase(summaryCard, enterIn, secOut);
+        }
+      }
+
+      // 6. Bulk Orders & Business Collabs (Line-by-line Spec Cascade + Curtain Form)
+      specItems.forEach((li, i) => {
+        const p = threePhase(li, winH, { enterOffset: i * 0.045, exitOffset: i * 0.45 });
+        applyPhase(li, p.inVal, p.outVal);
+      });
+
+      if (bulkFormWrap) {
+        const p = threePhase(bulkFormWrap, winH, { enterOffset: 0.02, exitOffset: 0 });
+        applyPhase(bulkFormWrap, p.inVal, p.outVal);
+      }
+
+      // 7. About Us Story (Arch Doorway Wipe + Editorial Typography Cascade)
+      wipes.forEach((w) => {
+        const p = threePhase(w, winH, { enterOffset: 0.02, exitOffset: 0 });
+        applyPhase(w, p.inVal, p.outVal);
+      });
+
+      aboutCopyItems.forEach((el, i) => {
+        const p = threePhase(el, winH, { enterOffset: i * 0.04, exitOffset: i * 0.4 });
+        applyPhase(el, p.inVal, p.outVal);
+      });
+
+      quotes.forEach((q) => {
+        const p = threePhase(q, winH, { enterOffset: 0.03, exitOffset: 0 });
+        applyPhase(q, p.inVal, p.outVal);
+      });
+
+      // 8. Testimonials (Counter-tilted 2x2 diagonal spread)
+      quoteCards.forEach((card, i) => {
+        const col = i % 2;
+        const p = threePhase(card, winH, { enterOffset: col * 0.06, exitOffset: col * 0.5 });
+        applyPhase(card, p.inVal, p.outVal);
+      });
+
+      // 9. FAQ Piano-Key Cascade
+      faqItems.forEach((item, i) => {
+        const p = threePhase(item, winH, { enterOffset: (i % 5) * 0.03, exitOffset: (i % 5) * 0.35 });
+        applyPhase(item, p.inVal, p.outVal);
+      });
+
+      // 10. Colophon Contact Cards & Wordmark (Complete arrival cleanly near maxScroll)
+      const bottomArrival = maxScroll > 0 ? smoothstep(clamp01((scrollY - (maxScroll - 280)) / 190)) : 1;
+      contactCards.forEach((card, i) => {
+        const p = threePhase(card, winH, { enterOffset: i * 0.04, exitOffset: 0 });
+        applyPhase(card, Math.max(p.inVal, bottomArrival), 0);
+      });
+
+      if (footerWordmark) {
+        const p = threePhase(footerWordmark, winH, { enterOffset: 0.05, exitOffset: 0 });
+        applyPhase(footerWordmark, Math.max(p.inVal, bottomArrival), 0);
+      }
+    }
+
+    function schedule() {
       if (!raf) raf = window.requestAnimationFrame(tick);
-    };
+    }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    finePointerQuery.addEventListener("change", onScroll);
+    collectTargets();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    desktopMotionQuery.addEventListener("change", () => {
+      mountHeroWordSplit();
+      schedule();
+    });
     tick();
 
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      resetTransforms();
+    return {
+      refresh() {
+        collectTargets();
+        tick();
+      }
     };
   }
 
-  // 5. Soft Local Pointer Spotlight & Subtle Lead Card Tilt (Telo3 mountPointerField)
+  // 6. Soft Local Pointer Spotlight & Subtle Lead Card Tilt
   function mountPointerField(surface) {
     if (!surface) return () => {};
     const controller = new AbortController();
@@ -520,8 +504,8 @@
       }
       const rect = surface.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const nx = Math.max(0, Math.min(1, (latest.x - rect.left) / rect.width));
-      const ny = Math.max(0, Math.min(1, (latest.y - rect.top) / rect.height));
+      const nx = clamp01((latest.x - rect.left) / rect.width);
+      const ny = clamp01((latest.y - rect.top) / rect.height);
       surface.style.setProperty("--fx-x", `${(nx * 100).toFixed(1)}%`);
       surface.style.setProperty("--fx-y", `${(ny * 100).toFixed(1)}%`);
       surface.style.setProperty("--fx-active", "1");
@@ -556,7 +540,7 @@
     };
   }
 
-  // 6. Subtle Magnetic CTA Pull (Hit area stays stable)
+  // 7. Subtle Magnetic CTA Pull
   function mountMagnetic(el, { strength = 0.2, radius = 84 } = {}) {
     if (!el) return () => {};
     const visual = el.querySelector("[data-magnetic-visual]") || el;
@@ -579,7 +563,7 @@
     };
 
     const onMove = (e) => {
-      if (!finePointerQuery.matches) return;
+      if (!desktopMotionQuery.matches) return;
       const r = el.getBoundingClientRect();
       const mx = e.clientX - (r.left + r.width / 2);
       const my = e.clientY - (r.top + r.height / 2);
@@ -610,11 +594,117 @@
     };
   }
 
-  // Initialize all native motion modules
-  const revealCtrl = createRevealController();
+  let scrollEngine = null;
+  let mobileChoreo = null;
+
+  // 8. Lightweight Mobile Choreography (IntersectionObserver, GPU-only, <=1019px)
+  function mountMobileChoreography() {
+    let io = null;
+    let els = [];
+    const selector = [
+      ".hero-ledger > div",
+      "[data-scroll-scene] .section-title",
+      "[data-scroll-scene] .section-subtitle",
+      ".catalog-controls",
+      "#productGrid .product-card",
+      "#hamperGrid .hamper-card",
+      "[data-scrub-block]",
+      ".summary-card",
+      "[data-scrub-list] li",
+      ".bulk-form-wrap",
+      ".about-image",
+      ".about-copy > *",
+      "[data-scrub-quote-card]",
+      ".faq-item",
+      ".newsletter-box",
+      ".contact-card",
+      ".footer-wordmark"
+    ].join(", ");
+
+    function teardown() {
+      if (io) {
+        io.disconnect();
+        io = null;
+      }
+      els.forEach((el) => {
+        el.removeAttribute("data-m-state");
+        el.style.removeProperty("--m-delay");
+      });
+      els = [];
+    }
+
+    function setup() {
+      teardown();
+      if (!mobileMotionQuery.matches || !("IntersectionObserver" in window)) return;
+
+      const winH = window.innerHeight || 844;
+      els = Array.from(document.querySelectorAll(selector));
+
+      // Group siblings per container for gentle 0..120ms stagger
+      const counts = new WeakMap();
+      els.forEach((el) => {
+        const parent = el.parentElement || document.body;
+        const idx = counts.get(parent) || 0;
+        counts.set(parent, idx + 1);
+        el.style.setProperty("--m-delay", `${(idx % 4) * 45}ms`);
+
+        const r = el.getBoundingClientRect();
+        if (r.top < winH * 0.96 && r.bottom > 0) {
+          el.setAttribute("data-m-state", "active");
+        } else if (r.bottom <= 0) {
+          el.setAttribute("data-m-state", "exit");
+        } else {
+          el.setAttribute("data-m-state", "enter");
+        }
+      });
+
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const target = entry.target;
+            if (entry.isIntersecting) {
+              target.setAttribute("data-m-state", "active");
+            } else if (entry.boundingClientRect.bottom <= 16) {
+              target.setAttribute("data-m-state", "exit");
+            } else {
+              target.setAttribute("data-m-state", "enter");
+            }
+          });
+        },
+        { rootMargin: "0px 0px -4% 0px", threshold: [0.02, 0.14] }
+      );
+
+      els.forEach((el) => io.observe(el));
+    }
+
+    setup();
+    mobileMotionQuery.addEventListener("change", setup);
+
+    // Center tapped category pill gently on horizontal mobile rail
+    document.addEventListener("click", (e) => {
+      if (!window.matchMedia("(max-width: 680px)").matches) return;
+      const pill = e.target.closest(".pill-btn");
+      if (pill && pill.scrollIntoView) {
+        pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+
+    return {
+      refresh() {
+        setup();
+      },
+      destroy() {
+        mobileMotionQuery.removeEventListener("change", setup);
+        teardown();
+      }
+    };
+  }
 
   window.BAKERY_FX = {
-    observeReveals: (root) => revealCtrl.observe(root),
+    refreshScrollTargets: () => {
+      if (scrollEngine) scrollEngine.refresh();
+      if (mobileChoreo) mobileChoreo.refresh();
+    },
     mountPointerFields: (root = document) => {
       root.querySelectorAll("[data-fx]").forEach((surface) => {
         if (!surface.dataset.fxMounted) {
@@ -626,11 +716,13 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    mountCursorCore();
+    mountHeroWordSplit();
+    mountSceneHue();
     mountActiveNav();
-    mountScrollChoreography(document);
+    mountLedgerCounters();
+    scrollEngine = createScrollEngine();
+    mobileChoreo = mountMobileChoreography();
     window.BAKERY_FX.mountPointerFields(document);
     document.querySelectorAll("[data-magnetic]").forEach((el) => mountMagnetic(el));
-    revealCtrl.observe(document);
   });
 })();

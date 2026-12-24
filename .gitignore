@@ -4,6 +4,7 @@
 _agents/
 _agent/
 .impeccable/
+.codex/
 .cursor/
 .github/
 project-context/

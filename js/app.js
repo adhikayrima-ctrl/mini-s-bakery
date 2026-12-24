@@ -117,7 +117,7 @@
     updateCartUI();
     updateWishlistUI();
     if (window.BAKERY_FX) {
-      window.BAKERY_FX.observeReveals(document);
+      window.BAKERY_FX.refreshScrollTargets();
       window.BAKERY_FX.mountPointerFields(document);
     }
     setMinDates();
@@ -272,8 +272,8 @@
         const wished = state.wishlist.includes(p.id);
         const isLead = state.category === "all" && !state.search && idx === 0;
         return `
-          <article class="product-card ${isLead ? "product-card--lead" : ""}" data-reveal ${isLead ? "data-fx data-tilt" : ""}>
-            <div class="product-media" ${isLead ? 'data-cursor="Featured"' : 'data-fx data-cursor="View"'}>
+          <article class="product-card ${isLead ? "product-card--lead" : ""}" data-scrub-card="${idx}" ${isLead ? "data-fx data-tilt" : ""}>
+            <div class="product-media" data-scrub-media ${isLead ? "" : "data-fx"}>
               <div class="fx-light" aria-hidden="true"></div>
               <img src="${p.image}" alt="${p.name}" loading="lazy" />
               ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
@@ -302,7 +302,7 @@
       .join("");
 
     if (window.BAKERY_FX) {
-      window.BAKERY_FX.observeReveals(grid);
+      window.BAKERY_FX.refreshScrollTargets();
       window.BAKERY_FX.mountPointerFields(grid);
     }
   }
@@ -558,8 +558,8 @@
     grid.innerHTML = DATA.hampers
       .map(
         (h, index) => `
-        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""}" data-reveal ${index === 0 ? "data-fx data-tilt" : ""}>
-          <div class="hamper-media" data-wipe data-cursor="Explore" ${index === 0 ? "" : "data-fx"}>
+        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""}" data-scrub-card="${index}" ${index === 0 ? "data-fx data-tilt" : ""}>
+          <div class="hamper-media" data-scrub-media ${index === 0 ? "" : "data-fx"}>
             <div class="fx-light" aria-hidden="true"></div>
             <img src="${h.image}" alt="${h.title}" loading="lazy" />
           </div>
@@ -596,7 +596,7 @@
     });
 
     if (window.BAKERY_FX) {
-      window.BAKERY_FX.observeReveals(grid);
+      window.BAKERY_FX.refreshScrollTargets();
       window.BAKERY_FX.mountPointerFields(grid);
     }
   }
@@ -980,8 +980,8 @@
     if (!grid || !DATA.testimonials) return;
     grid.innerHTML = DATA.testimonials
       .map(
-        (t) => `
-        <article class="testimonial-card" data-reveal>
+        (t, index) => `
+        <article class="testimonial-card" data-scrub-quote-card="${index}">
           <div>
             <div class="stars" aria-label="${t.rating} out of 5 stars">${ICONS.star.repeat(t.rating)}</div>
             <p class="testimonial-quote" style="margin-top:14px;">“${t.quote}”</p>

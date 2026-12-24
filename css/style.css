@@ -5,27 +5,27 @@
 
 :root {
   /* Color Palette */
-  --cream-50: #FFFDF9;
-  --cream-100: #FAF4EC;
-  --cream-200: #F2E6D8;
+  --cream-50: #FFF8FA;
+  --cream-100: #F8EEF2;
+  --cream-200: #EEDCE3;
   --pink-50: #FDF3F6;
   --pink-100: #F8DCE4;
   --pink-200: #F1BCCB;
-  --pink-400: #D87A94;
-  --pink-500: #C45D7B;
+  --pink-400: #C85E7D;
+  --pink-500: #9E3354;
   --choco-900: #2A1815;
   --choco-800: #3E2723;
   --choco-700: #5D4037;
-  --choco-500: #8D6E63;
-  --gold-400: #C89B6E;
+  --choco-500: #7A5C52;
+  --gold-400: #8A5E2D;
   --gold-100: #F5E9DA;
-  --success: #2E7D5B;
-  --danger: #C62828;
+  --success: #1E6B47;
+  --danger: #B71C1C;
   --white: #FFFFFF;
 
   /* Typography */
   --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-script: 'Dancing Script', cursive;
 
   /* Shadows & Radii */
@@ -87,6 +87,20 @@ button {
 
 ul {
   list-style: none;
+}
+
+h1, h2, h3, .section-title, .hero-title {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+  max-width: 68ch;
+}
+
+::placeholder {
+  color: #6B535B;
+  opacity: 1;
 }
 
 .container {
@@ -185,13 +199,13 @@ ul {
 }
 
 .btn--pink {
-  background-color: var(--pink-400);
+  background-color: var(--pink-500);
   color: var(--white);
-  box-shadow: 0 8px 20px rgba(216, 122, 148, 0.3);
+  box-shadow: 0 8px 20px rgba(42, 24, 21, 0.16);
 }
 
 .btn--pink:hover {
-  background-color: var(--pink-500);
+  background-color: #842643;
   transform: translateY(-2px);
 }
 
@@ -207,13 +221,13 @@ ul {
 }
 
 .btn--whatsapp {
-  background-color: #25D366;
+  background-color: #127A3A;
   color: #FFFFFF;
-  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
+  box-shadow: 0 8px 20px rgba(42, 24, 21, 0.16);
 }
 
 .btn--whatsapp:hover {
-  background-color: #1EB956;
+  background-color: #0E612E;
   transform: translateY(-2px);
 }
 
@@ -492,7 +506,6 @@ ul {
 
 .hero-title span {
   color: var(--pink-500);
-  font-style: italic;
 }
 
 .hero-desc {
@@ -1465,7 +1478,7 @@ ul {
   padding: 12px 18px;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
-  border-left: 4px solid var(--pink-400);
+  border: 1px solid rgba(241, 188, 203, 0.35);
   font-size: 0.9rem;
   animation: fadeIn 0.25s var(--ease);
 }
@@ -1479,7 +1492,7 @@ ul {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #25D366;
+  background: #127A3A;
   color: #FFFFFF;
   display: grid;
   place-items: center;

@@ -1,0 +1,12 @@
+# Ignore agent & skill configuration files
+.agents/
+.agent/
+_agents/
+_agent/
+skills-lock.json
+AGENTS.md
+GEMINI.md
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db

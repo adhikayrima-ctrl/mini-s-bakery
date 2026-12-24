@@ -1,8 +1,8 @@
 /**
- * Mini's Bakery — Native Motion & Pointer Choreography Module
- * Built with pure Vanilla ES6+, IntersectionObserver, and requestAnimationFrame.
- * Derived from Telo3 AI motion-easing, scroll-scenes, visual-effects & cursor-choreography patterns.
- * Zero external libraries; full prefers-reduced-motion and touch-device fallbacks.
+ * Mini's Bakery — Native Motion & Scroll Choreography Module
+ * Pure Vanilla ES6+, Web Animations API (WAAPI), IntersectionObserver, and requestAnimationFrame.
+ * Adapted from Telo3 AI motion-easing, scroll-scenes, cinematic-systems & cursor-choreography patterns.
+ * Resting state stays visible in CSS; WAAPI handles smooth entrance choreography.
  */
 
 (function () {
@@ -13,7 +13,7 @@
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
   );
 
-  // 1. Staggered Scroll & Clip-Path Plate Reveals (WAAPI + IntersectionObserver, never stuck invisible)
+  // 1. Semantic Scroll Reveal Controller (Telo3 mountReveal + stagger + clip-path wipes via WAAPI)
   function createRevealController() {
     let io = null;
 
@@ -24,23 +24,76 @@
 
       if (reducedMotionQuery.matches || typeof el.animate !== "function") return;
 
-      const isWipe = el.hasAttribute("data-wipe");
-      const keyframes = isWipe
-        ? [
-            { clipPath: "inset(0 0 10% 0)", opacity: 0.75, transform: "translateY(10px)" },
-            { clipPath: "inset(0 0 0 0)", opacity: 1, transform: "translateY(0)" }
-          ]
-        : [
-            { opacity: 0, transform: "translateY(16px)" },
-            { opacity: 1, transform: "translateY(0)" }
-          ];
+      const revealMode = el.getAttribute("data-reveal");
+      const wipeMode = el.getAttribute("data-wipe");
 
-      el.animate(keyframes, {
-        duration: isWipe ? 760 : 620,
-        delay: delayMs,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-        fill: "both"
-      });
+      if (wipeMode !== null) {
+        el.animate(
+          [
+            { clipPath: "inset(10% 0 0 0)", opacity: 0.78, transform: "translateY(12px)" },
+            { clipPath: "inset(0 0 0 0)", opacity: 1, transform: "translateY(0)" }
+          ],
+          {
+            duration: 820,
+            delay: delayMs,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "both"
+          }
+        );
+        const img = el.querySelector("img");
+        if (img) {
+          img.animate(
+            [{ transform: "scale(1.05)" }, { transform: "scale(1)" }],
+            {
+              duration: 900,
+              delay: delayMs,
+              easing: "cubic-bezier(0.19, 1, 0.22, 1)",
+              fill: "both"
+            }
+          );
+        }
+        return;
+      }
+
+      if (revealMode === "rise") {
+        const children = Array.from(el.children);
+        if (children.length) {
+          children.forEach((child, i) => {
+            child.animate(
+              [
+                { opacity: 0, transform: "translateY(12px)" },
+                { opacity: 1, transform: "translateY(0)" }
+              ],
+              {
+                duration: 540,
+                delay: delayMs + Math.min(i * 65, 240),
+                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                fill: "both"
+              }
+            );
+          });
+          return;
+        }
+      }
+
+      const isCard = el.classList.contains("product-card") || el.classList.contains("hamper-card") || el.classList.contains("testimonial-card");
+      el.animate(
+        isCard
+          ? [
+              { opacity: 0, transform: "translateY(18px) scale(0.985)" },
+              { opacity: 1, transform: "translateY(0) scale(1)" }
+            ]
+          : [
+              { opacity: 0, transform: "translateY(16px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+        {
+          duration: isCard ? 660 : 620,
+          delay: delayMs,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "both"
+        }
+      );
     }
 
     function showAll(root = document) {
@@ -166,16 +219,20 @@
     };
   }
 
-  // 4. Bounded Parallax Depth for Editorial Plates
-  function mountParallax(root = document, maxOffset = 22) {
+  // 4. Bounded Parallax Depth & Subtle Scroll-Driven Showcase Scale
+  function mountScrollDepth(root = document, maxOffset = 20) {
     const layers = Array.from(root.querySelectorAll("[data-depth]"));
-    if (!layers.length) return () => {};
+    const zoomTargets = Array.from(root.querySelectorAll("[data-scroll-zoom] img"));
+    if (!layers.length && !zoomTargets.length) return () => {};
 
     let raf = 0;
 
     const reset = () => {
       layers.forEach((el) => {
         el.style.transform = "";
+      });
+      zoomTargets.forEach((img) => {
+        img.style.transform = "";
       });
     };
 
@@ -186,13 +243,22 @@
         return;
       }
       const mid = window.innerHeight / 2;
+
       layers.forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return;
         const offset = (rect.top + rect.height / 2 - mid) / mid;
-        const depth = parseFloat(el.dataset.depth) || 0.15;
+        const depth = parseFloat(el.dataset.depth) || 0.14;
         const y = Math.max(-maxOffset, Math.min(maxOffset, -offset * maxOffset * depth * 2));
         el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+      });
+
+      zoomTargets.forEach((img) => {
+        const rect = img.getBoundingClientRect();
+        if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
+        const dist = Math.abs(rect.top + rect.height / 2 - mid) / mid;
+        const scale = 1 + Math.max(0, 1 - Math.min(1, dist)) * 0.025;
+        img.style.transform = `scale(${scale.toFixed(4)})`;
       });
     };
 
@@ -213,7 +279,7 @@
     };
   }
 
-  // 5. Soft Local Pointer Spotlight (Telo3 mountPointerField adapted for patisserie plates)
+  // 5. Soft Local Pointer Spotlight (Telo3 mountPointerField)
   function mountPointerField(surface) {
     if (!surface) return () => {};
     const controller = new AbortController();
@@ -270,8 +336,8 @@
     };
   }
 
-  // 6. Subtle Magnetic CTA Label Pull (Hit target stays fixed)
-  function mountMagnetic(el, { strength = 0.22, radius = 84 } = {}) {
+  // 6. Subtle Magnetic CTA Pull (Hit area stays stable)
+  function mountMagnetic(el, { strength = 0.2, radius = 84 } = {}) {
     if (!el) return () => {};
     const visual = el.querySelector("[data-magnetic-visual]") || el;
     let raf = 0;
@@ -324,7 +390,7 @@
     };
   }
 
-  // Initialize all native motion modules on DOMContentLoaded
+  // Initialize all native motion modules
   const revealCtrl = createRevealController();
 
   window.BAKERY_FX = {
@@ -342,7 +408,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     mountScrollProgress();
     mountActiveNav();
-    mountParallax(document);
+    mountScrollDepth(document);
     window.BAKERY_FX.mountPointerFields(document);
     document.querySelectorAll("[data-magnetic]").forEach((el) => mountMagnetic(el));
     revealCtrl.observe(document);

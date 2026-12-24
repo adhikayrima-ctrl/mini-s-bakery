@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Top Atelier Strip -->
+  <!-- Top Atelier Notice -->
   <div class="announcement-bar">
     <span>Baked fresh daily in small batches · Free local delivery above ₹999 · Codes <strong>MINI10</strong> &amp; <strong>FREESHIP</strong></span>
   </div>
 
-  <!-- Editorial Header -->
+  <!-- Editorial Header with Reading Progress Rail -->
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Mini's Bakery Home">
@@ -56,6 +56,7 @@
         </button>
       </div>
     </div>
+    <div class="scroll-progress-rail" id="scrollProgressRail" aria-hidden="true"></div>
   </header>
 
   <!-- Mobile Navigation Drawer -->
@@ -82,7 +83,7 @@
   </div>
 
   <main id="top">
-    <!-- Editorial Gallery Hero -->
+    <!-- Sunlit Patisserie Pass & Editorial Arch Hero -->
     <section class="hero">
       <div class="container">
         <div class="hero-dateline">
@@ -91,33 +92,52 @@
           <span class="dateline-extra">Rated 4.9 / 5 across 1,200+ Celebrations</span>
         </div>
 
-        <h1 class="hero-title">
-          Handcrafted Cakes &amp; <span class="hero-accent">Artisan Pastries</span>
-        </h1>
+        <div class="hero-composition">
+          <div class="hero-copy-col">
+            <h1 class="hero-title hero-enter">
+              Handcrafted Cakes &amp; <span class="hero-accent">Artisan Pastries</span>
+            </h1>
 
-        <div class="hero-stage-grid">
-          <figure class="hero-primary-frame">
-            <img src="assets/images/hero-bakery.jpg" alt="Mini's Bakery pastel pink celebration cake surrounded by macarons, cupcakes, and croissants" width="1000" height="625" />
-            <figcaption class="hero-plate-caption">
-              <span>Signature Table</span>
-              <span>Blush Berry &amp; Cacao Collection</span>
-            </figcaption>
-          </figure>
+            <p class="hero-desc hero-enter" style="--enter-delay: 80ms;">
+              Single-origin Belgian chocolate, cultured Normandy butter, and pastel Chantilly confections—crafted fresh from scratch to anchor your table.
+            </p>
 
-          <div class="hero-editorial-col">
-            <figure class="hero-secondary-frame">
-              <img src="assets/images/cake-strawberry-velvet.jpg" alt="Blush strawberry velvet cream cake crafted with fresh berries" width="520" height="360" />
+            <div class="hero-ctas hero-enter" style="--enter-delay: 150ms;">
+              <a href="#catalogue" class="btn btn--primary" data-magnetic>
+                <span data-magnetic-visual>Explore the Menu</span>
+              </a>
+              <a href="#custom-cake" class="btn btn--accent">Design a Custom Cake</a>
+            </div>
+
+            <dl class="hero-ledger hero-enter" style="--enter-delay: 210ms;">
+              <div>
+                <dt>Baked From Scratch</dt>
+                <dd>Zero preservatives, daily batches</dd>
+              </div>
+              <div>
+                <dt>Eggless Friendly</dt>
+                <dd>Across celebration cakes</dd>
+              </div>
+              <div>
+                <dt>WhatsApp Order</dt>
+                <dd>Instant studio confirmation</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-visual-col">
+            <figure class="hero-arch-plate" data-fx data-depth="0.16">
+              <div class="fx-light" aria-hidden="true"></div>
+              <img src="assets/images/hero-bakery.jpg" alt="Mini's Bakery pastel pink celebration cake surrounded by macarons, cupcakes, and croissants" width="900" height="720" />
+              <figcaption class="hero-plate-caption">
+                <span>Signature Table</span>
+                <span>Blush Berry &amp; Cacao Collection</span>
+              </figcaption>
             </figure>
 
-            <div class="hero-editorial-copy">
-              <p class="hero-desc">
-                Single-origin Belgian chocolate, cultured Normandy butter, and pastel Chantilly confections—crafted fresh from scratch to anchor your table.
-              </p>
-              <div class="hero-ctas">
-                <a href="#catalogue" class="btn btn--primary">Explore the Menu</a>
-                <a href="#custom-cake" class="btn btn--accent">Design a Custom Cake</a>
-              </div>
-            </div>
+            <figure class="hero-inset-plate" data-depth="-0.12">
+              <img src="assets/images/cake-strawberry-velvet.jpg" alt="Blush strawberry velvet cream cake crafted with fresh berries" width="380" height="380" />
+            </figure>
           </div>
         </div>
       </div>
@@ -126,14 +146,14 @@
     <!-- Signature Bakery Catalogue -->
     <section class="section" id="catalogue">
       <div class="container">
-        <div class="section-head-split">
+        <div class="section-head-split" data-reveal>
           <h2 class="section-title">Signature Bakery Catalogue</h2>
           <p class="section-subtitle">
             Browse daily bakes by category, filter flavours in real time, save favourites to your wishlist, or assemble your bag for WhatsApp checkout.
           </p>
         </div>
 
-        <div class="catalog-controls">
+        <div class="catalog-controls" data-reveal>
           <div class="category-pills" id="categoryPills" role="tablist" aria-label="Product categories"></div>
           <div class="search-sort-wrap">
             <div class="search-box">
@@ -156,7 +176,7 @@
     <!-- Customised Cake Studio & Price Calculator -->
     <section class="section section--tinted" id="custom-cake">
       <div class="container">
-        <div class="section-head-split">
+        <div class="section-head-split" data-reveal>
           <h2 class="section-title">Customised Cake Studio &amp; Price Calculator</h2>
           <p class="section-subtitle">
             Select your dimensions, sponge, frosting, and embellishments below. Your atelier estimate updates instantaneously.
@@ -164,7 +184,7 @@
         </div>
 
         <div class="cake-builder-grid">
-          <form class="builder-card" id="customCakeForm" novalidate>
+          <form class="builder-card" id="customCakeForm" novalidate data-reveal>
             <div class="builder-block">
               <h3 class="builder-legend">Dimensions &amp; Sponge</h3>
               <div class="form-grid">
@@ -246,7 +266,7 @@
     <!-- Curated Gift Hampers -->
     <section class="section" id="hampers">
       <div class="container">
-        <div class="section-head-split">
+        <div class="section-head-split" data-reveal>
           <h2 class="section-title">Luxury Bakery Gift Hampers</h2>
           <p class="section-subtitle">
             Packed in keepsake pastel boxes with satin cacao ribbons—curated for milestones, festive tables, and thoughtful gifting.
@@ -259,7 +279,7 @@
     <!-- Bulk Orders & Business Collaborations -->
     <section class="section section--tinted" id="bulk-collab">
       <div class="container bulk-split">
-        <div class="bulk-brief">
+        <div class="bulk-brief" data-reveal>
           <h2 class="section-title">Bulk Orders &amp; Business Collaborations</h2>
           <p class="section-subtitle" style="margin-bottom:24px;">
             Partner with our pastry kitchen for weddings, studio events, corporate gifting, or café dessert counters.
@@ -272,7 +292,7 @@
           </ul>
         </div>
 
-        <div class="bulk-form-wrap">
+        <div class="bulk-form-wrap" data-reveal>
           <div class="tabs-header" role="tablist" aria-label="Enquiry type">
             <button type="button" class="tab-btn active" data-tab="bulkTab" role="tab" aria-selected="true">Bulk &amp; Event Orders</button>
             <button type="button" class="tab-btn" data-tab="collabTab" role="tab" aria-selected="false">Business Collaboration</button>
@@ -376,10 +396,10 @@
     <!-- About Us -->
     <section class="section" id="about">
       <div class="container about-grid">
-        <figure class="about-image">
+        <figure class="about-image" data-wipe data-depth="0.14">
           <img src="assets/images/pastry-macarons-tarts.jpg" alt="Parisian macarons and fresh berry tarts crafted in Mini's Bakery kitchen" width="760" height="760" />
         </figure>
-        <div class="about-copy">
+        <div class="about-copy" data-reveal>
           <h2 class="section-title">Baked in Small Batches, Remembered for Years</h2>
           <p>
             Founded by pastry chef Mini Sharma, <strong>Mini's Bakery</strong> began with an uncompromising kitchen rule: celebrations deserve cultured butter, single-origin Belgian couverture, house-simmered fruit compotes, and zero artificial shortcuts.
@@ -409,7 +429,7 @@
     <!-- Client Testimonials -->
     <section class="section section--tinted" id="testimonials">
       <div class="container">
-        <div class="section-head-split">
+        <div class="section-head-split" data-reveal>
           <h2 class="section-title">Loved by Dessert Lovers</h2>
           <p class="section-subtitle">
             Notes from birthdays, weddings, corporate milestones, and weekend coffee tables across Bengaluru.
@@ -422,7 +442,7 @@
     <!-- FAQs & Sweet Club Split -->
     <section class="section" id="faqs">
       <div class="container faq-club-grid">
-        <div class="faq-sidebar">
+        <div class="faq-sidebar" data-reveal>
           <h2 class="section-title">Frequently Asked Questions</h2>
           <p class="section-subtitle" style="margin-bottom:28px;">
             Everything to know about lead times, eggless craft, delivery zones, and bulk pricing.
@@ -439,20 +459,20 @@
           </div>
         </div>
 
-        <div class="faq-list" id="faqList"></div>
+        <div class="faq-list" id="faqList" data-reveal></div>
       </div>
     </section>
   </main>
 
-  <!-- Contact & Warm Cacao Footer -->
-  <footer class="section section--cacao" id="contact">
+  <!-- Seamless Warm Brioche Colophon & Contact Footer -->
+  <footer class="section section--colophon" id="contact">
     <div class="container">
       <div class="footer-head">
         <div>
           <h2 class="section-title">Visit or Say Hello</h2>
           <p class="section-subtitle">Drop by our Rose Garden studio or message our WhatsApp concierge for custom enquiries.</p>
         </div>
-        <a href="#custom-cake" class="btn btn--surface">Start Custom Order</a>
+        <a href="#custom-cake" class="btn btn--primary">Start Custom Order</a>
       </div>
 
       <div class="contact-grid">
@@ -478,6 +498,8 @@
           </div>
         </div>
       </div>
+
+      <div class="footer-wordmark" aria-hidden="true">Mini's Bakery</div>
 
       <div class="footer-bottom">
         <p>&copy; <span id="currentYear"></span> <span data-config="businessName">Mini's Bakery</span> — "<span data-config="tagline">Little Bites, Big Happiness.</span>"</p>
@@ -624,6 +646,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/effects.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -116,7 +116,10 @@
     initCheckout();
     updateCartUI();
     updateWishlistUI();
-    initScrollReveal();
+    if (window.BAKERY_FX) {
+      window.BAKERY_FX.observeReveals(document);
+      window.BAKERY_FX.mountPointerFields(document);
+    }
     setMinDates();
   });
 
@@ -269,8 +272,9 @@
         const wished = state.wishlist.includes(p.id);
         const isLead = state.category === "all" && !state.search && idx === 0;
         return `
-          <article class="product-card ${isLead ? "product-card--lead" : ""}">
-            <div class="product-media">
+          <article class="product-card ${isLead ? "product-card--lead" : ""}" data-reveal>
+            <div class="product-media" data-fx>
+              <div class="fx-light" aria-hidden="true"></div>
               <img src="${p.image}" alt="${p.name}" loading="lazy" />
               ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
               <button type="button" class="wishlist-toggle ${wished ? "active" : ""}" data-wish="${p.id}" aria-label="Toggle wishlist for ${p.name}" aria-pressed="${wished}">
@@ -296,6 +300,11 @@
         `;
       })
       .join("");
+
+    if (window.BAKERY_FX) {
+      window.BAKERY_FX.observeReveals(grid);
+      window.BAKERY_FX.mountPointerFields(grid);
+    }
   }
 
   // Event delegation for product grid & wishlist
@@ -549,8 +558,8 @@
     grid.innerHTML = DATA.hampers
       .map(
         (h, index) => `
-        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""} reveal">
-          <div class="hamper-media">
+        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""}" data-reveal>
+          <div class="hamper-media" data-wipe>
             <img src="${h.image}" alt="${h.title}" loading="lazy" />
           </div>
           <div class="hamper-body">
@@ -966,7 +975,7 @@
     grid.innerHTML = DATA.testimonials
       .map(
         (t) => `
-        <article class="testimonial-card reveal">
+        <article class="testimonial-card" data-reveal>
           <div>
             <div class="stars" aria-label="${t.rating} out of 5 stars">${ICONS.star.repeat(t.rating)}</div>
             <p class="testimonial-quote" style="margin-top:14px;">“${t.quote}”</p>
@@ -1028,25 +1037,5 @@
       emailInput.value = "";
       showToast("Subscribed to Mini's Sweet Club");
     });
-  }
-
-  function initScrollReveal() {
-    const els = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("visible"));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08 }
-    );
-    els.forEach((el) => observer.observe(el));
   }
 })();

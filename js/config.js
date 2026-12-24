@@ -13,9 +13,9 @@ window.BAKERY_CONFIG = {
   currencySymbol: "₹",
   currencyCode: "INR",
 
-  // WhatsApp number in international format WITHOUT '+' or spaces (e.g., 919876543210)
-  whatsappNumber: "919876543210",
-  displayPhone: "+91 98765 43210",
+  // WhatsApp number in international format WITHOUT '+' or spaces (reserved non-existing demo number: 910000000000)
+  whatsappNumber: "910000000000",
+  displayPhone: "+91 00000 00000",
   email: "hello@minisbakeryworld.com",
   address: "24 Blossom Lane, Rose Garden Enclave, Bengaluru 560001",
   hours: "Tue – Sun: 9:00 AM – 9:00 PM (Mon: Custom Orders Only)",

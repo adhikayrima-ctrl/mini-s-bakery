@@ -964,7 +964,46 @@
     }
   };
 
+  // 0. Artisan Bakery Preloader Curtain (non-blocking, reduced-motion aware)
+  function mountBakeryLoader() {
+    const loader = document.getElementById("bakeryLoader");
+    if (!loader) return;
+    if (reducedMotionQuery.matches) {
+      loader.classList.add("is-hidden");
+      loader.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    const minDisplayMs = 680;
+    const maxWaitMs = 1400;
+    let dismissed = false;
+
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      loader.classList.add("is-leaving");
+      loader.setAttribute("aria-hidden", "true");
+      window.setTimeout(() => {
+        loader.classList.add("is-hidden");
+      }, 500);
+    };
+
+    const scheduleDismiss = () => {
+      const elapsed = performance.now();
+      const remaining = Math.max(0, minDisplayMs - elapsed);
+      window.setTimeout(dismiss, remaining);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleDismiss();
+    } else {
+      window.addEventListener("load", scheduleDismiss, { once: true });
+      window.setTimeout(dismiss, maxWaitMs);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    mountBakeryLoader();
     mountHeroWordSplit();
     mountSceneHue();
     mountActiveNav();

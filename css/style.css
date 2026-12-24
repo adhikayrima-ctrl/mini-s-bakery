@@ -801,34 +801,40 @@ p {
   will-change: transform;
 }
 
-/* Desktop 3-Phase Scroll Choreography (Entering -> Active -> Exiting) */
+/* Desktop 3-Phase Choreographed Scroll Architecture (Entering -> Active -> Exiting) */
 @media (min-width: 1020px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-smooth-scroll {
+    scroll-behavior: auto;
+  }
+
+  /* 1. Hero -> Catalogue Coordinated Optical Depth Cross-Exit */
   .hero-copy-col {
     --out: 0;
-    transform: translate3d(calc(var(--out) * -28px), calc(var(--out) * -40px), 0) scale(calc(1 - var(--out) * 0.03));
+    transform: translate3d(calc(var(--out) * -36px), calc(var(--out) * -28px), 0) scale(calc(1 - var(--out) * 0.03));
     will-change: transform;
   }
 
   .hero-ledger {
     --out: 0;
-    transform: translate3d(0, calc(var(--out) * -18px), 0);
-    clip-path: inset(0 0 calc(var(--out) * 18%) 0);
+    transform: translate3d(0, calc(var(--out) * -20px), 0);
+    clip-path: inset(0 calc(var(--out) * 24%) 0 0);
     will-change: transform, clip-path;
   }
 
   .hero-arch-plate {
     --out: 0;
-    transform: translate3d(calc(var(--out) * 24px), calc(var(--out) * -36px), 0) scale(calc(1 + var(--out) * 0.03));
-    clip-path: inset(0 0 calc(var(--out) * 14%) 0);
+    transform: translate3d(calc(var(--out) * 28px), calc(var(--out) * -44px), 0) scale(calc(1 + var(--out) * 0.045));
+    clip-path: inset(0 0 calc(var(--out) * 18%) 0);
     will-change: transform, clip-path;
   }
 
   .hero-inset-plate {
     --out: 0;
-    transform: translate3d(calc(var(--out) * -24px), calc(var(--out) * 34px), 0) rotate(calc(var(--out) * -4deg));
+    transform: translate3d(calc(var(--out) * -34px), calc(var(--out) * 42px), 0) rotate(calc(var(--out) * -5.5deg));
     will-change: transform;
   }
 
+  /* 2. Section Split Headlines (Opposing Horizontal Travel) */
   [data-scroll-scene] {
     --in: 1;
     --out: 0;
@@ -836,8 +842,8 @@ p {
 
   [data-scroll-scene] [data-scroll-x] {
     transform: translate3d(
-      calc(((1 - var(--in, 1)) * 42px + var(--out, 0) * 26px) * var(--scroll-x-dir, 1)),
-      calc((1 - var(--in, 1)) * 18px - var(--out, 0) * 20px),
+      calc(((1 - var(--in, 1)) * 56px + var(--out, 0) * 32px) * var(--scroll-x-dir, 1)),
+      calc((1 - var(--in, 1)) * 18px - var(--out, 0) * 22px),
       0
     );
   }
@@ -845,49 +851,89 @@ p {
   .catalog-controls {
     --in: 1;
     --out: 0;
-    transform: translate3d(0, calc((1 - var(--in)) * 22px - var(--out) * 20px), 0) scale(calc(1 - var(--out) * 0.02));
+    transform: translate3d(0, calc((1 - var(--in)) * 24px - var(--out) * 20px), 0) scale(calc(1 - var(--out) * 0.02));
     will-change: transform;
   }
 
-  #productGrid [data-scrub-card] {
+  /* 3. Signature Catalogue Collection: Asymmetric Lead Shutter + 3-Col Sculptural Deck */
+  #productGrid .product-card--lead {
     --in: 1;
     --out: 0;
-    transform: perspective(1100px)
-      rotateX(calc((1 - var(--in)) * 5.5deg - var(--out) * 4.5deg))
-      translate3d(0, calc((1 - var(--in)) * 42px - var(--out) * 28px), 0)
-      scale(calc(0.94 + var(--in) * 0.06 - var(--out) * 0.045));
+    --in-body: 1;
+    transform: perspective(1200px)
+      rotateX(calc((1 - var(--in)) * 4deg - var(--out) * 4deg))
+      translate3d(calc(var(--out) * -22px), calc((1 - var(--in)) * 32px - var(--out) * 20px), 0)
+      scale(calc(0.96 + var(--in) * 0.04 - var(--out) * 0.03));
     will-change: transform;
   }
 
-  #productGrid [data-scrub-media] {
+  #productGrid .product-card--lead [data-scrub-media] {
+    clip-path: inset(calc((1 - var(--in)) * 16%) calc((1 - var(--in)) * 16%) calc(var(--out) * 14%) 0);
+    will-change: clip-path;
+  }
+
+  #productGrid .product-card--lead .product-body {
+    transform: translate3d(calc((1 - var(--in-body, 1)) * 34px), 0, 0);
+    will-change: transform;
+  }
+
+  #productGrid .product-card:not(.product-card--lead) {
     --in: 1;
     --out: 0;
-    clip-path: inset(calc(var(--out) * 14%) 0 calc((1 - var(--in)) * 18%) 0);
+    --in-body: 1;
+    --col-dir: 0;
+    transform: perspective(1200px)
+      rotateX(calc((1 - var(--in)) * 7.5deg - var(--out) * 5.5deg))
+      rotate(calc(((1 - var(--in)) * 1.8deg - var(--out) * 1.4deg) * var(--col-dir)))
+      translate3d(
+        calc(((1 - var(--in)) * 38px + var(--out) * 28px) * var(--col-dir)),
+        calc((1 - var(--in)) * 44px - var(--out) * 28px),
+        0
+      )
+      scale(calc(0.92 + var(--in) * 0.08 - var(--out) * 0.05));
+    will-change: transform;
+  }
+
+  #productGrid .product-card:not(.product-card--lead) [data-scrub-media] {
+    clip-path: inset(calc(var(--out) * 16%) 0 calc((1 - var(--in)) * 24%) 0);
     will-change: clip-path;
   }
 
   #productGrid [data-scrub-media] img {
-    transform: scale(calc(1.11 - var(--in) * 0.11 + var(--out) * 0.05));
+    transform: scale(calc(1.13 - var(--in) * 0.13 + var(--out) * 0.05));
     will-change: transform;
   }
 
+  #productGrid .product-card:not(.product-card--lead) .product-body {
+    transform: translate3d(0, calc((1 - var(--in-body, 1)) * 14px), 0);
+    will-change: transform;
+  }
+
+  /* 4. Customised Cake Studio: Atelier Book Spread + Swivel Order Slip */
   .summary-card {
     --in: 1;
     --out: 0;
-    transform: translate3d(calc((1 - var(--in)) * 28px), calc(var(--out) * -18px), 0)
-      scale(calc(0.96 + var(--in) * 0.04 - var(--out) * 0.035));
+    transform: perspective(1100px)
+      rotateY(calc((1 - var(--in)) * -3.5deg + var(--out) * 2.5deg))
+      translate3d(calc((1 - var(--in)) * 32px), calc(var(--out) * -20px), 0)
+      scale(calc(0.95 + var(--in) * 0.05 - var(--out) * 0.035));
     will-change: transform;
   }
 
   [data-scrub-block] {
     --in: 1;
     --out: 0;
-    transform: translate3d(calc((1 - var(--in)) * -26px), calc((1 - var(--in)) * 28px - var(--out) * 22px), 0)
-      scale(calc(1 - var(--out) * 0.03));
+    transform: translate3d(calc((1 - var(--in)) * -32px), calc((1 - var(--in)) * 26px - var(--out) * 22px), 0)
+      scale(calc(0.97 + var(--in) * 0.03 - var(--out) * 0.03));
     will-change: transform;
   }
 
-  /* Gift Hampers: Horizontal Split Reveal & Counter-Wing Slides */
+  [data-scrub-block="1"] {
+    transform: scale(calc(0.95 + var(--in) * 0.05 - var(--out) * 0.03))
+      translate3d(0, calc((1 - var(--in)) * 30px - var(--out) * 22px), 0);
+  }
+
+  /* 5. Gift Hampers Collection: Center-Seam Curtain & Mirrored Wing Unfold */
   .hamper-card--lead {
     --in: 1;
     --out: 0;
@@ -898,8 +944,15 @@ p {
   .hamper-card--lead [data-scrub-media] {
     --in: 1;
     --out: 0;
-    clip-path: inset(0 calc((1 - var(--in)) * 22%) 0 calc(var(--out) * 14%));
+    clip-path: inset(0 calc((1 - var(--in)) * 28%) 0 calc((1 - var(--in)) * 10% + var(--out) * 14%));
     will-change: clip-path;
+  }
+
+  .hamper-includes li {
+    --in: 1;
+    --out: 0;
+    transform: translate3d(calc((1 - var(--in)) * 24px - var(--out) * 16px), 0, 0);
+    will-change: transform;
   }
 
   .hamper-card:not(.hamper-card--lead) {
@@ -907,23 +960,23 @@ p {
     --out: 0;
     --dir: 1;
     transform: translate3d(
-        calc(((1 - var(--in)) * 44px + var(--out) * 34px) * var(--dir)),
-        calc((1 - var(--in)) * 22px - var(--out) * 20px),
+        calc(((1 - var(--in)) * 58px + var(--out) * 42px) * var(--dir)),
+        calc((1 - var(--in)) * 24px - var(--out) * 22px),
         0
       )
-      rotate(calc(((1 - var(--in)) * 1.4deg - var(--out) * 1.1deg) * var(--dir)))
-      scale(calc(1 - var(--out) * 0.04));
+      rotate(calc(((1 - var(--in)) * 2.1deg - var(--out) * 1.4deg) * var(--dir)))
+      scale(calc(0.96 + var(--in) * 0.04 - var(--out) * 0.04));
     will-change: transform;
   }
 
   .hamper-card:not(.hamper-card--lead) [data-scrub-media] {
     --in: 1;
     --out: 0;
-    clip-path: inset(calc(var(--out) * 12%) 0 calc((1 - var(--in)) * 14%) 0);
+    clip-path: inset(calc(var(--out) * 14%) calc((1 - var(--in)) * 12%) calc((1 - var(--in)) * 14%) 0);
     will-change: clip-path;
   }
 
-  /* Bulk & Collabs: Selective Sticky Brief + Line-by-Line Cascade + Form Curtain */
+  /* 6. Bulk & Collabs: Clip-Mask Spec Rows + Perspective Form Vault */
   .bulk-brief {
     position: sticky;
     top: 104px;
@@ -933,77 +986,90 @@ p {
   [data-scrub-list] li {
     --in: 1;
     --out: 0;
-    transform: translate3d(calc((1 - var(--in)) * -30px + var(--out) * 26px), 0, 0);
-    will-change: transform;
+    transform: translate3d(calc((1 - var(--in)) * -26px + var(--out) * 24px), 0, 0);
+    clip-path: inset(0 calc((1 - var(--in)) * 34%) 0 calc(var(--out) * 26%));
+    will-change: transform, clip-path;
   }
 
   .bulk-form-wrap {
     --in: 1;
     --out: 0;
-    transform: translate3d(0, calc((1 - var(--in)) * 28px - var(--out) * 22px), 0);
-    clip-path: inset(calc(var(--out) * 10%) 0 calc((1 - var(--in)) * 14%) 0);
+    transform: perspective(1100px)
+      rotateY(calc((1 - var(--in)) * 3.5deg - var(--out) * 2.5deg))
+      translate3d(0, calc((1 - var(--in)) * 28px - var(--out) * 22px), 0);
+    clip-path: inset(calc(var(--out) * 10%) 0 calc((1 - var(--in)) * 16%) 0);
     will-change: transform, clip-path;
   }
 
-  /* About Story: Arch Doorway Depth + Editorial Copy Block Cascade */
+  /* 7. About Story: Arch Doorway Portal + Typographic Line Cascade + 3-Beat Stat Pillars */
   .about-image[data-scrub-wipe] {
     --in: 1;
     --out: 0;
     --depth-y: 0px;
-    transform: translate3d(0, var(--depth-y), 0) scale(calc(0.96 + var(--in) * 0.04 - var(--out) * 0.035));
-    clip-path: inset(calc(var(--out) * 14%) 0 calc((1 - var(--in)) * 20%) 0);
+    transform: translate3d(0, var(--depth-y), 0) scale(calc(0.95 + var(--in) * 0.05 - var(--out) * 0.04));
+    clip-path: inset(calc(var(--out) * 16%) 0 calc((1 - var(--in)) * 24%) 0);
     will-change: clip-path, transform;
   }
 
   .about-copy > * {
     --in: 1;
     --out: 0;
-    transform: translate3d(calc((1 - var(--in)) * 24px), calc((1 - var(--in)) * 20px - var(--out) * 18px), 0);
+    transform: translate3d(calc((1 - var(--in)) * 28px), calc((1 - var(--in)) * 22px - var(--out) * 18px), 0);
     will-change: transform;
   }
 
   [data-scrub-quote] {
     --in: 1;
     --out: 0;
-    transform: translate3d(0, calc((1 - var(--in)) * 22px - var(--out) * 18px), 0)
-      scale(calc(0.975 + var(--in) * 0.025 - var(--out) * 0.025));
+    transform: translate3d(calc((1 - var(--in)) * -28px), calc((1 - var(--in)) * 18px - var(--out) * 18px), 0)
+      scale(calc(0.97 + var(--in) * 0.03 - var(--out) * 0.025));
   }
 
-  /* Testimonials: Counter-Tilted 2x2 Diagonal Spread */
+  .about-ledger > div {
+    --in: 1;
+    --out: 0;
+    transform: translate3d(0, calc((1 - var(--in)) * 28px - var(--out) * 18px), 0);
+    will-change: transform;
+  }
+
+  /* 8. Testimonials: Counter-Stepped Broadsheet Galley Plates */
   [data-scrub-quote-card] {
     --in: 1;
     --out: 0;
     --dir: 1;
     transform: translate3d(
-        calc((1 - var(--in)) * var(--dir) * 26px),
-        calc((1 - var(--in)) * 24px - var(--out) * 22px),
+        calc((1 - var(--in)) * var(--dir) * 32px + var(--out) * var(--dir) * 22px),
+        calc((1 - var(--in)) * 28px - var(--out) * 26px),
         0
       )
-      rotate(calc((1 - var(--in)) * var(--dir) * 1.6deg - var(--out) * var(--dir) * 1.2deg))
-      scale(calc(1 - var(--out) * 0.04));
+      rotate(calc((1 - var(--in)) * var(--dir) * 1.9deg - var(--out) * var(--dir) * 1.4deg))
+      scale(calc(0.96 + var(--in) * 0.04 - var(--out) * 0.04));
     will-change: transform;
   }
 
-  /* FAQs: Piano-Key Cascade beside Sticky Sweet Club */
+  /* 9. FAQs: Spine-Fold Rows beside Sticky Sweet Club */
   .faq-item {
     --in: 1;
     --out: 0;
-    transform: translate3d(calc((1 - var(--in)) * 26px - var(--out) * 20px), 0, 0)
-      scale(calc(1 - var(--out) * 0.025));
+    transform: translate3d(calc((1 - var(--in)) * 30px - var(--out) * 24px), 0, 0)
+      scale(calc(0.98 + var(--in) * 0.02 - var(--out) * 0.025));
     will-change: transform;
   }
 
-  /* Contact & Colophon: Staggered Quartet + Wordmark Expansion */
+  /* 10. Contact & Colophon: Staggered Perspective Quartet + Wordmark Expansion */
   .contact-card {
     --in: 1;
     --out: 0;
-    transform: translate3d(0, calc((1 - var(--in)) * 24px), 0) scale(calc(0.97 + var(--in) * 0.03));
+    transform: perspective(900px)
+      rotateX(calc((1 - var(--in)) * 7deg))
+      translate3d(0, calc((1 - var(--in)) * 28px), 0)
+      scale(calc(0.96 + var(--in) * 0.04));
     will-change: transform;
   }
 
   .footer-wordmark {
     --in: 1;
-    transform: translate3d(0, calc((1 - var(--in)) * 38px), 0) scale(calc(0.94 + var(--in) * 0.06));
+    transform: translate3d(0, calc((1 - var(--in)) * 42px), 0) scale(calc(0.92 + var(--in) * 0.08));
     transform-origin: center bottom;
     will-change: transform;
   }
@@ -2328,6 +2394,11 @@ p {
 }
 
 @media (max-width: 1019px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
   a,
   button,
   .btn,
@@ -2337,6 +2408,17 @@ p {
   input,
   select {
     touch-action: manipulation;
+  }
+
+  .btn,
+  .pill-btn,
+  .tab-btn,
+  .mobile-tab-item,
+  .mobile-step-pill,
+  .addon-chip,
+  .faq-trigger {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   /* Staggered mobile drawer links */
@@ -2410,9 +2492,587 @@ p {
   }
 }
 
+/* Desktop Default Hidden States for Mobile-Restructuring Elements */
+.mobile-wa-header-btn,
+.mobile-view-all-wrap,
+.mobile-stepper,
+.mobile-step-nav,
+.mobile-detail-trigger,
+.mobile-story-toggle,
+.mobile-tab-bar {
+  display: none;
+}
+
+.mobile-view-all-wrap[hidden],
+[hidden] {
+  display: none !important;
+}
+
+/* Mobile App Restructuring (<= 768px) — Zero Desktop Impact */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Clear Header vs Bottom Dock Navigation Responsibility */
+  #openWishlistBtn,
+  #openCartBtn,
+  .floating-wa {
+    display: none;
+  }
+
+  .mobile-wa-header-btn {
+    display: inline-flex;
+  }
+
+  .container {
+    padding: 0 14px;
+  }
+
+  .section {
+    padding: 34px 0;
+    scroll-margin-top: 64px;
+  }
+
+  .section-head-split {
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    line-height: 1.06;
+  }
+
+  .section-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.48;
+  }
+
+  /* 2-Column Mobile Product Grid & Compact Cards */
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .product-card,
+  .product-card--lead {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
+  }
+
+  .product-media,
+  .product-card--lead .product-media {
+    aspect-ratio: 1 / 1;
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .product-badge {
+    top: 8px;
+    left: 8px;
+    font-size: 0.65rem;
+    padding: 3px 7px;
+  }
+
+  .wishlist-toggle {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .product-body,
+  .product-card--lead .product-body {
+    padding: 11px 11px 12px;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .product-meta {
+    font-size: 0.72rem;
+    gap: 6px;
+    margin-bottom: 2px;
+    flex-wrap: nowrap;
+  }
+
+  .meta-eggless {
+    display: none;
+  }
+
+  .product-meta > span:first-child {
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .product-rating {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .product-title,
+  .product-card--lead .product-title {
+    font-size: 1.06rem;
+    line-height: 1.18;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 2px;
+    cursor: pointer;
+  }
+
+  .product-desc {
+    display: none;
+  }
+
+  .mobile-detail-trigger {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--accent-berry);
+    padding: 4px 0;
+    margin-bottom: 4px;
+    min-height: 36px;
+    text-align: left;
+    width: fit-content;
+  }
+
+  .product-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.98rem;
+    line-height: 1.15;
+  }
+
+  .product-price del {
+    display: inline;
+    font-size: 0.74rem;
+    margin-left: 0;
+  }
+
+  .product-footer .btn--sm {
+    width: 100%;
+    min-height: 45px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .mobile-view-all-wrap {
+    display: block;
+    margin-top: 16px;
+  }
+
+  .mobile-view-all-wrap .btn {
+    min-height: 44px;
+  }
+
+  /* Product Detail Bottom Sheet */
+  .detail-sheet-media {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    margin-bottom: 12px;
+  }
+
+  .detail-sheet-media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .detail-sheet-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .detail-sheet-desc {
+    font-size: 0.95rem;
+    color: var(--ink-body);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .detail-sheet-price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 1.25rem;
+    color: var(--ink-cacao);
+    margin-bottom: 16px;
+  }
+
+  .detail-sheet-price del {
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+
+  .detail-sheet-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Progressive Multi-Step Cake & Bulk Wizards */
+  .mobile-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-stepper--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobile-step-pill {
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--white);
+    color: var(--ink-muted);
+    font-size: 0.76rem;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.2;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
+  }
+
+  .mobile-step-pill:active {
+    transform: scale(0.97);
+  }
+
+  .mobile-step-pill.active {
+    background-color: var(--ink-cacao);
+    color: var(--white);
+    border-color: var(--ink-cacao);
+  }
+
+  #customCakeForm .builder-block {
+    display: none;
+    margin-bottom: 0;
+    padding-bottom: 14px;
+    border-bottom: none;
+  }
+
+  #customCakeForm .builder-block.is-mobile-step-active {
+    display: block;
+    animation: mobileStepFade 220ms var(--ease-out) both;
+  }
+
+  #custom-cake .summary-card {
+    display: none;
+  }
+
+  #custom-cake .summary-card.is-mobile-step-active {
+    display: block;
+    animation: mobileStepFade 220ms var(--ease-out) both;
+  }
+
+  .mobile-step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .mobile-step-nav--bulk {
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .mobile-step-estimate span {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  .mobile-step-estimate strong {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 400;
+    color: var(--accent-berry);
+    line-height: 1;
+  }
+
+  .mobile-step-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .bulk-form-wrap[data-active-step="0"] [data-step-part="1"],
+  .bulk-form-wrap[data-active-step="1"] [data-step-part="0"] {
+    display: none !important;
+  }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid var(--hairline);
+    margin-bottom: 16px;
+  }
+
+  .spec-list li {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 2px;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+    font-size: 0.84rem;
+  }
+
+  .spec-list li strong {
+    font-size: 0.86rem;
+    text-align: right;
+  }
+
+  /* Horizontal Swipeable Collections: Hampers & Testimonials */
+  .hamper-showcase,
+  .testimonial-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .hamper-showcase::-webkit-scrollbar,
+  .testimonial-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hamper-card,
+  .hamper-card--lead {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hamper-card--lead .hamper-media,
+  .hamper-media {
+    aspect-ratio: 16 / 10;
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .hamper-body {
+    padding: 14px 16px 16px;
+  }
+
+  .hamper-includes li {
+    font-size: 0.8rem;
+    padding: 5px 0;
+  }
+
+  .testimonial-card {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+    padding: 18px 16px;
+  }
+
+  .testimonial-quote {
+    font-size: 0.94rem;
+  }
+
+  /* Story Accordion & Compact FAQs */
+  .about-story-body {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .about-story-body.is-expanded {
+    display: block;
+    overflow: visible;
+  }
+
+  .about-story-body .founder-quote {
+    display: none;
+  }
+
+  .about-story-body.is-expanded .founder-quote {
+    display: block;
+    margin: 16px 0;
+    font-size: 1.16rem;
+  }
+
+  .mobile-story-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin: 10px 0 18px;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .faq-trigger {
+    min-height: 46px;
+    padding: 12px 0;
+    font-size: 0.92rem;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .contact-card {
+    padding: 14px 16px;
+  }
+
+  .contact-card h3 {
+    font-size: 1.14rem;
+    margin-bottom: 4px;
+  }
+
+  .contact-card p,
+  .contact-card a {
+    font-size: 0.85rem;
+  }
+
+  .contact-card a {
+    word-break: break-word;
+  }
+
+  /* App Bottom Navigation Bar */
+  .mobile-tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background-color: rgba(252, 246, 248, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--hairline-strong);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -6px 20px rgba(46, 29, 24, 0.06);
+  }
+
+  .mobile-tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 58px;
+    padding: 6px 4px;
+    color: var(--ink-muted);
+    font-size: 0.68rem;
+    font-weight: 500;
+    position: relative;
+    transition: color 160ms ease, transform 140ms ease;
+  }
+
+  .mobile-tab-item:active {
+    transform: scale(0.92);
+  }
+
+  .mobile-tab-item.is-active {
+    color: var(--accent-berry);
+    font-weight: 600;
+  }
+
+  .mobile-tab-item.is-active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 24%;
+    height: 2px;
+    background-color: var(--accent-berry);
+  }
+
+  .mobile-tab-icon-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .mobile-tab-badge {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background-color: var(--accent-berry);
+    color: var(--white);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-tab-badge[hidden] {
+    display: none;
+  }
+
+  .floating-wa {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    width: 42px;
+    height: 42px;
+  }
+
+  @keyframes mobileStepFade {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
 @media (max-width: 680px) {
   .container {
-    padding: 0 16px;
+    padding: 0 14px;
   }
   .announcement-bar {
     font-size: 0.72rem;
@@ -2459,8 +3119,8 @@ p {
     gap: 6px;
   }
   .icon-btn {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
   .badge-count {
     top: -4px;
@@ -2541,8 +3201,7 @@ p {
     border-top: 1px solid var(--hairline);
   }
   .scroll-cue {
-    margin-top: 16px;
-    min-height: 36px;
+    display: none;
   }
 
   /* Horizontal Swipeable Category Bar + Crisp Mobile Catalogue */
@@ -2556,9 +3215,13 @@ p {
     overflow-x: auto;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
     scrollbar-width: none;
     gap: 6px;
     padding-bottom: 2px;
+    padding-right: 26px;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
   .category-pills::-webkit-scrollbar {
     display: none;
@@ -2566,7 +3229,7 @@ p {
   .pill-btn {
     flex: 0 0 auto;
     white-space: nowrap;
-    min-height: 42px;
+    min-height: 45px;
     padding: 8px 14px;
     font-size: 0.86rem;
     scroll-snap-align: start;
@@ -2599,42 +3262,18 @@ p {
     padding: 8px 12px;
   }
 
-  .product-grid,
-  .hamper-showcase,
-  .testimonial-grid,
-  .contact-grid,
   .form-grid {
     grid-template-columns: 1fr;
   }
-  .product-grid {
-    gap: 16px;
-  }
-  .product-card--lead .product-media,
-  .product-media {
-    aspect-ratio: 5 / 4;
-  }
-  .product-body {
-    padding: 16px 18px 18px;
-  }
-  .wishlist-toggle {
-    width: 42px;
-    height: 42px;
-    top: 10px;
-    right: 10px;
-  }
   .btn--sm {
-    min-height: 42px;
-    padding: 9px 16px;
-    font-size: 0.88rem;
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
   }
 
   /* Custom Cake Studio & Bulk Forms */
   .builder-card {
-    padding: 20px 16px;
-  }
-  .builder-block {
-    margin-bottom: 20px;
-    padding-bottom: 20px;
+    padding: 18px 14px;
   }
   .tabs-header {
     display: flex;
@@ -2684,20 +3323,6 @@ p {
     padding: 14px 0;
     font-size: 0.96rem;
   }
-  .contact-grid {
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .contact-card {
-    padding: 16px;
-  }
-  .footer-head {
-    gap: 14px;
-    margin-bottom: 24px;
-  }
-  .footer-head .btn {
-    width: 100%;
-  }
   .footer-wordmark {
     font-size: clamp(2.4rem, 11.5vw, 3.6rem);
     margin: 22px 0 16px;
@@ -2738,12 +3363,6 @@ p {
   .modal.open .modal-dialog {
     transform: translateY(0);
   }
-  .floating-wa {
-    bottom: 14px;
-    right: 14px;
-    width: 46px;
-    height: 46px;
-  }
   .toast-container {
     top: 72px;
     bottom: auto;
@@ -2758,11 +3377,11 @@ p {
 
 @media (max-width: 370px) {
   .brand-name {
-    font-size: 1.06rem;
+    font-size: 1.04rem;
   }
   .icon-btn {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
   .hero-ctas {
     grid-template-columns: 1fr;
@@ -2772,5 +3391,61 @@ p {
   }
   .sort-select {
     max-width: none;
+  }
+}
+
+/* Compact Horizontal Cards for Ultra-Narrow Phones (320px–359px) */
+@media (max-width: 359px) {
+  .header-actions {
+    gap: 2px;
+  }
+  .product-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .product-card,
+  .product-card--lead {
+    display: grid;
+    grid-template-columns: 98px minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .product-media,
+  .product-card--lead .product-media {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 132px;
+    border-bottom: none;
+    border-right: 1px solid var(--hairline);
+  }
+  .product-badge {
+    top: auto;
+    bottom: 6px;
+    left: 6px;
+    font-size: 0.62rem;
+    padding: 3px 6px;
+  }
+  .wishlist-toggle {
+    top: 6px;
+    right: 6px;
+    width: 40px;
+    height: 40px;
+  }
+  .product-body,
+  .product-card--lead .product-body {
+    padding: 10px 12px;
+  }
+  .product-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .product-footer .btn--sm {
+    width: auto;
+    min-height: 45px;
+    padding: 8px 12px;
+  }
+  .detail-sheet-actions {
+    grid-template-columns: 1fr;
   }
 }

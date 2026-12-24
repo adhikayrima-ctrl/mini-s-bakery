@@ -5,6 +5,7 @@ _agents/
 _agent/
 .impeccable/
 .codex/
+.vercel/
 .cursor/
 .github/
 project-context/

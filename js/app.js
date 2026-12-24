@@ -27,11 +27,16 @@
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
   };
 
+  const mobileQuery = window.matchMedia("(max-width: 768px)");
+
   // Application State
   const state = {
     category: "all",
     search: "",
     sort: "featured",
+    showAllMobile: false,
+    cakeStep: 0,
+    bulkStep: 0,
     cart: loadJSON(STORAGE_KEYS.cart, []),
     wishlist: loadJSON(STORAGE_KEYS.wishlist, []),
     appliedCoupon: loadJSON(STORAGE_KEYS.coupon, null)
@@ -114,6 +119,7 @@
     initNewsletter();
     initDrawersAndModals();
     initCheckout();
+    initMobileAppFeatures();
     updateCartUI();
     updateWishlistUI();
     if (window.BAKERY_FX) {
@@ -143,10 +149,11 @@
       if (link && CFG.social && CFG.social[key]) link.href = CFG.social[key];
     });
 
-    const floatWa = document.getElementById("floatingWaBtn");
-    if (floatWa) {
-      floatWa.href = buildWhatsAppUrl(`Hi ${CFG.businessName}! I'd like to enquire about an order.`);
-    }
+    const waHref = buildWhatsAppUrl(`Hi ${CFG.businessName}! I'd like to enquire about an order.`);
+    ["floatingWaBtn", "mobileWaHeaderBtn", "mobileWaDrawerBtn"].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link) link.href = waHref;
+    });
   }
 
   function setMinDates() {
@@ -258,8 +265,11 @@
     const grid = document.getElementById("productGrid");
     if (!grid) return;
     const products = getFilteredProducts();
+    const viewAllWrap = document.getElementById("mobileViewAllWrap");
+    const viewAllBtn = document.getElementById("toggleAllProductsBtn");
 
     if (products.length === 0) {
+      if (viewAllWrap) viewAllWrap.hidden = true;
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
         <p style="font-size:1.05rem;font-weight:600;margin-bottom:6px;margin-inline:auto;">No treats matched your search.</p>
         <p style="font-size:0.9rem;margin-inline:auto;">Try clearing your search or switching to "All Treats".</p>
@@ -267,7 +277,19 @@
       return;
     }
 
-    grid.innerHTML = products
+    const isMobileCurated = mobileQuery.matches && state.category === "all" && !state.search;
+    const visibleProducts =
+      isMobileCurated && !state.showAllMobile && products.length > 4 ? products.slice(0, 4) : products;
+
+    if (viewAllWrap && viewAllBtn) {
+      const showToggle = isMobileCurated && products.length > 4;
+      viewAllWrap.hidden = !showToggle;
+      viewAllBtn.textContent = state.showAllMobile
+        ? "Show Featured 4 Treats"
+        : `View All ${products.length} Treats`;
+    }
+
+    grid.innerHTML = visibleProducts
       .map((p, idx) => {
         const wished = state.wishlist.includes(p.id);
         const isLead = state.category === "all" && !state.search && idx === 0;
@@ -275,7 +297,7 @@
           <article class="product-card ${isLead ? "product-card--lead" : ""}" data-scrub-card="${idx}" ${isLead ? "data-fx data-tilt" : ""}>
             <div class="product-media" data-scrub-media ${isLead ? "" : "data-fx"}>
               <div class="fx-light" aria-hidden="true"></div>
-              <img src="${p.image}" alt="${p.name}" loading="lazy" />
+              <img src="${p.image}" alt="${p.name}" loading="lazy" data-detail="${p.id}" />
               ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
               <button type="button" class="wishlist-toggle ${wished ? "active" : ""}" data-wish="${p.id}" aria-label="Toggle wishlist for ${p.name}" aria-pressed="${wished}">
                 ${wished ? ICONS.heartFilled : ICONS.heartOutline}
@@ -283,11 +305,12 @@
             </div>
             <div class="product-body">
               <div class="product-meta">
-                <span>${p.weight}${p.egglessAvailable ? " · Eggless Ready" : ""}</span>
+                <span><span class="meta-weight">${p.weight}</span>${p.egglessAvailable ? '<span class="meta-eggless"> · Eggless Ready</span>' : ""}</span>
                 <span class="product-rating">${ICONS.star} ${p.rating} (${p.reviews})</span>
               </div>
-              <h3 class="product-title">${p.name}</h3>
+              <h3 class="product-title" data-detail="${p.id}">${p.name}</h3>
               <p class="product-desc">${p.description}</p>
+              <button type="button" class="mobile-detail-trigger" data-detail="${p.id}">View details &amp; notes</button>
               <div class="product-footer">
                 <div class="product-price">
                   ${formatMoney(p.price)}
@@ -307,6 +330,49 @@
     }
   }
 
+  function openProductDetail(productId) {
+    const p = (DATA.products || []).find((item) => item.id === productId);
+    const body = document.getElementById("productDetailBody");
+    const titleEl = document.getElementById("detailModalTitle");
+    if (!p || !body) return;
+
+    const wished = state.wishlist.includes(p.id);
+    if (titleEl) titleEl.textContent = p.name;
+    body.innerHTML = `
+      <div class="detail-sheet-media">
+        <img src="${p.image}" alt="${p.name}" />
+      </div>
+      <div class="detail-sheet-meta">
+        <span>${p.weight}${p.egglessAvailable ? " · 100% Eggless Ready" : ""}</span>
+        <span class="product-rating">${ICONS.star} ${p.rating} (${p.reviews} reviews)</span>
+      </div>
+      <p class="detail-sheet-desc">${p.description}</p>
+      <div class="detail-sheet-price">
+        <strong>${formatMoney(p.price)}</strong>
+        ${p.originalPrice ? `<del>${formatMoney(p.originalPrice)}</del>` : ""}
+      </div>
+      <div class="detail-sheet-actions">
+        <button type="button" class="btn btn--outline" data-wish-detail="${p.id}">
+          ${wished ? "Saved in Wishlist" : "Save to Wishlist"}
+        </button>
+        <button type="button" class="btn btn--primary" data-add-detail="${p.id}">Add to Bag</button>
+      </div>
+    `;
+
+    body.querySelector("[data-add-detail]")?.addEventListener("click", () => {
+      addToCart(p);
+      closeModal("productDetailModal");
+    });
+
+    body.querySelector("[data-wish-detail]")?.addEventListener("click", (ev) => {
+      toggleWishlist(p.id);
+      const nowWished = state.wishlist.includes(p.id);
+      ev.currentTarget.textContent = nowWished ? "Saved in Wishlist" : "Save to Wishlist";
+    });
+
+    openModal("productDetailModal");
+  }
+
   // Event delegation for product grid & wishlist
   document.addEventListener("click", (e) => {
     const addBtn = e.target.closest("[data-add-cart]");
@@ -314,12 +380,20 @@
       const id = addBtn.getAttribute("data-add-cart");
       const product = (DATA.products || []).find((p) => p.id === id);
       if (product) addToCart(product);
+      return;
     }
 
     const wishBtn = e.target.closest("[data-wish]");
     if (wishBtn) {
       const id = wishBtn.getAttribute("data-wish");
       toggleWishlist(id);
+      return;
+    }
+
+    const detailEl = e.target.closest("[data-detail]");
+    if (detailEl && mobileQuery.matches) {
+      const id = detailEl.getAttribute("data-detail");
+      if (id) openProductDetail(id);
     }
   });
 
@@ -341,7 +415,12 @@
 
   function updateWishlistUI() {
     const countEl = document.getElementById("wishlistCount");
+    const mobileCountEl = document.getElementById("mobileWishlistCount");
     if (countEl) countEl.textContent = state.wishlist.length;
+    if (mobileCountEl) {
+      mobileCountEl.textContent = state.wishlist.length;
+      mobileCountEl.hidden = state.wishlist.length === 0;
+    }
 
     const body = document.getElementById("wishlistItems");
     if (!body) return;
@@ -450,7 +529,12 @@
   function updateCartUI() {
     const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
     const countEl = document.getElementById("cartCount");
+    const mobileCountEl = document.getElementById("mobileCartCount");
     if (countEl) countEl.textContent = totalQty;
+    if (mobileCountEl) {
+      mobileCountEl.textContent = totalQty;
+      mobileCountEl.hidden = totalQty === 0;
+    }
 
     const body = document.getElementById("cartItems");
     const totalsEl = document.getElementById("cartTotals");
@@ -744,6 +828,8 @@
       ${cake.addons.length ? `<div class="summary-row"><span>Add-ons (${cake.addons.length})</span><span>+${formatMoney(cake.addonsTotal)}</span></div>` : ""}
     `;
     totalEl.textContent = formatMoney(cake.total);
+    const mobileVal = document.getElementById("cakeMobilePriceVal");
+    if (mobileVal) mobileVal.textContent = formatMoney(cake.total);
   }
 
   // Form Validation Utility
@@ -798,7 +884,13 @@
     if (bulkForm) {
       bulkForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        if (!validateForm(bulkForm)) return;
+        if (!validateForm(bulkForm)) {
+          const invalidGroup = bulkForm.querySelector(".invalid")?.closest("[data-step-part]");
+          if (invalidGroup && typeof window.__setBulkStep === "function") {
+            window.__setBulkStep(parseInt(invalidGroup.getAttribute("data-step-part"), 10) || 0);
+          }
+          return;
+        }
         const msg = [
           `*Bulk / Event Order Enquiry — ${CFG.businessName}*`,
           `• Name: ${document.getElementById("bulkName").value.trim()}`,
@@ -817,7 +909,13 @@
     if (collabForm) {
       collabForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        if (!validateForm(collabForm)) return;
+        if (!validateForm(collabForm)) {
+          const invalidGroup = collabForm.querySelector(".invalid")?.closest("[data-step-part]");
+          if (invalidGroup && typeof window.__setBulkStep === "function") {
+            window.__setBulkStep(parseInt(invalidGroup.getAttribute("data-step-part"), 10) || 0);
+          }
+          return;
+        }
         const msg = [
           `*Business Collaboration Proposal — ${CFG.businessName}*`,
           `• Contact: ${document.getElementById("collabName").value.trim()}`,
@@ -999,15 +1097,16 @@
   function renderFaqs() {
     const list = document.getElementById("faqList");
     if (!list || !DATA.faqs) return;
+    const openFirst = !mobileQuery.matches;
     list.innerHTML = DATA.faqs
       .map(
         (f, i) => `
-        <div class="faq-item ${i === 0 ? "open" : ""}">
-          <button type="button" class="faq-trigger" aria-expanded="${i === 0 ? "true" : "false"}">
+        <div class="faq-item ${openFirst && i === 0 ? "open" : ""}">
+          <button type="button" class="faq-trigger" aria-expanded="${openFirst && i === 0 ? "true" : "false"}">
             <span>${f.q}</span>
             <span class="faq-icon">${ICONS.plus}</span>
           </button>
-          <div class="faq-answer" style="${i === 0 ? "max-height:220px;" : ""}">
+          <div class="faq-answer" style="${openFirst && i === 0 ? "max-height:220px;" : ""}">
             <p>${f.a}</p>
           </div>
         </div>
@@ -1042,6 +1141,141 @@
       msgEl.textContent = `Welcome to the Sweet Club, ${email}. Use code MINI10 at checkout.`;
       emailInput.value = "";
       showToast("Subscribed to Mini's Sweet Club");
+    });
+  }
+
+  // Mobile App Architecture Controllers (Curated Grid, Steppers, Story Accordion & Bottom Tab Bar)
+  function initMobileAppFeatures() {
+    document.getElementById("toggleAllProductsBtn")?.addEventListener("click", () => {
+      state.showAllMobile = !state.showAllMobile;
+      renderProducts();
+      if (!state.showAllMobile) {
+        document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    // Bottom Navigation Dock Drawers & Active Tracking
+    document.getElementById("mobileOpenWishlistBtn")?.addEventListener("click", () => openDrawer("wishlistDrawer"));
+    document.getElementById("mobileOpenCartBtn")?.addEventListener("click", () => openDrawer("cartDrawer"));
+
+    const tabLinks = Array.from(document.querySelectorAll("#mobileBottomNav [data-mobile-tab]"));
+    const setActiveBottomTab = (tabName) => {
+      tabLinks.forEach((t) => t.classList.toggle("is-active", t.getAttribute("data-mobile-tab") === tabName));
+    };
+
+    const mobileSections = [
+      { id: "catalogue", tab: "menu" },
+      { id: "custom-cake", tab: "custom" }
+    ];
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!mobileQuery.matches) return;
+        const y = window.scrollY;
+        if (y < 320) {
+          setActiveBottomTab("home");
+          return;
+        }
+        const catTop = document.getElementById("catalogue")?.offsetTop || 800;
+        const customTop = document.getElementById("custom-cake")?.offsetTop || 2000;
+        const hampersTop = document.getElementById("hampers")?.offsetTop || 3000;
+        if (y + 180 >= customTop && y + 180 < hampersTop) {
+          setActiveBottomTab("custom");
+        } else if (y + 180 >= catTop && y + 180 < customTop) {
+          setActiveBottomTab("menu");
+        } else {
+          setActiveBottomTab("home");
+        }
+      },
+      { passive: true }
+    );
+
+    // Custom Cake 3-Step Progressive Flow
+    const customSection = document.getElementById("custom-cake");
+    const cakeSteps = Array.from(document.querySelectorAll("#cakeMobileStepper [data-cake-step]"));
+    const cakeBlocks = Array.from(document.querySelectorAll("#customCakeForm [data-scrub-block]"));
+    const cakeSummary = customSection?.querySelector(".summary-card");
+    const cakePrev = document.getElementById("cakePrevBtn");
+    const cakeNext = document.getElementById("cakeNextBtn");
+
+    function setCakeStep(idx) {
+      state.cakeStep = Math.max(0, Math.min(2, idx));
+      cakeSteps.forEach((btn, i) => {
+        const active = i === state.cakeStep;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      cakeBlocks.forEach((blk, i) => blk.classList.toggle("is-mobile-step-active", i === state.cakeStep));
+      if (cakeSummary) cakeSummary.classList.toggle("is-mobile-step-active", state.cakeStep === 2);
+      if (cakePrev) cakePrev.hidden = state.cakeStep === 0;
+      if (cakeNext) {
+        cakeNext.hidden = state.cakeStep === 2;
+        cakeNext.textContent = state.cakeStep === 0 ? "Next: Finish & Date" : "Next: Toppers & Total";
+      }
+    }
+
+    cakeSteps.forEach((btn) => {
+      btn.addEventListener("click", () => setCakeStep(parseInt(btn.getAttribute("data-cake-step"), 10) || 0));
+    });
+    cakePrev?.addEventListener("click", () => setCakeStep(state.cakeStep - 1));
+    cakeNext?.addEventListener("click", () => {
+      if (state.cakeStep === 1) {
+        const dateEl = document.getElementById("cakeDate");
+        const errEl = document.getElementById("cakeDateError");
+        if (dateEl && !dateEl.value) {
+          dateEl.classList.add("invalid");
+          if (errEl) errEl.textContent = "Please choose a celebration date.";
+          dateEl.focus();
+          return;
+        }
+        if (dateEl) dateEl.classList.remove("invalid");
+        if (errEl) errEl.textContent = "";
+      }
+      setCakeStep(state.cakeStep + 1);
+    });
+    setCakeStep(0);
+
+    // Bulk & Collab 2-Step Progressive Flow
+    const bulkWrap = document.querySelector(".bulk-form-wrap");
+    const bulkSteps = Array.from(document.querySelectorAll("#bulkMobileStepper [data-bulk-step]"));
+    const bulkPrev = document.getElementById("bulkPrevBtn");
+    const bulkNext = document.getElementById("bulkNextBtn");
+
+    function setBulkStep(idx) {
+      state.bulkStep = Math.max(0, Math.min(1, idx));
+      if (bulkWrap) bulkWrap.setAttribute("data-active-step", String(state.bulkStep));
+      bulkSteps.forEach((btn, i) => {
+        const active = i === state.bulkStep;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      if (bulkPrev) bulkPrev.hidden = state.bulkStep === 0;
+      if (bulkNext) bulkNext.hidden = state.bulkStep === 1;
+    }
+
+    window.__setBulkStep = setBulkStep;
+    bulkSteps.forEach((btn) => {
+      btn.addEventListener("click", () => setBulkStep(parseInt(btn.getAttribute("data-bulk-step"), 10) || 0));
+    });
+    bulkPrev?.addEventListener("click", () => setBulkStep(0));
+    bulkNext?.addEventListener("click", () => setBulkStep(1));
+    setBulkStep(0);
+
+    // Story Accordion Toggle
+    const storyBtn = document.getElementById("toggleStoryBtn");
+    const storyBody = document.getElementById("aboutStoryBody");
+    if (storyBtn && storyBody) {
+      storyBtn.addEventListener("click", () => {
+        const expanded = storyBody.classList.toggle("is-expanded");
+        storyBtn.setAttribute("aria-expanded", String(expanded));
+        storyBtn.textContent = expanded ? "Show Less" : "Read Chef Mini’s Story";
+      });
+    }
+
+    mobileQuery.addEventListener("change", () => {
+      renderProducts();
+      renderFaqs();
     });
   }
 })();

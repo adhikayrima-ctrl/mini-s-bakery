@@ -186,7 +186,7 @@
     return () => io.disconnect();
   }
 
-  // 5. Continuous Desktop 3-Phase Scroll Choreography Engine (Entering -> Active -> Exiting)
+  // 5. Telo3 Native Smooth Scroll Interpolator + Layout-Free Desktop Group Choreography Engine
   function createScrollEngine() {
     const rail = document.getElementById("scrollProgressRail");
     const cue = document.getElementById("scrollExploreCue");
@@ -196,15 +196,18 @@
     const heroArch = document.querySelector(".hero-arch-plate");
     const heroInset = document.querySelector(".hero-inset-plate");
     const heroLedger = document.querySelector(".hero-ledger");
+    const customSection = document.getElementById("custom-cake");
 
     const catalogControls = document.querySelector(".catalog-controls");
     const summaryCard = document.querySelector(".summary-card");
     const bulkFormWrap = document.querySelector(".bulk-form-wrap");
     const aboutCopyItems = Array.from(document.querySelectorAll(".about-copy > *"));
+    const aboutLedgerCols = Array.from(document.querySelectorAll(".about-ledger > div"));
 
     let splitHeads = [];
     let cards = [];
     let mediaClips = [];
+    let hamperIncludes = [];
     let blocks = [];
     let specItems = [];
     let wipes = [];
@@ -216,12 +219,43 @@
     let zoomImages = [];
     let footerWordmark = null;
 
+    // Pre-measured transform-invariant document geometry cache (zero per-frame reflow)
+    const geoCache = new WeakMap();
+    let docHeight = document.documentElement.scrollHeight;
+    let winH = window.innerHeight || 900;
+    let maxScroll = Math.max(0, docHeight - winH);
+
+    // Lenis-inspired exponential smooth scroll state
+    let targetY = window.scrollY;
+    let currentY = window.scrollY;
+    let lastWrittenScrollY = window.scrollY;
     let raf = 0;
+    let lastTime = 0;
+    let needsMeasure = true;
+
+    function docOffsetTop(el) {
+      let top = 0;
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        top += cur.offsetTop;
+        cur = cur.offsetParent;
+      }
+      return top;
+    }
+
+    function recordGeo(el) {
+      if (!el) return;
+      geoCache.set(el, {
+        top: docOffsetTop(el),
+        height: el.offsetHeight || 0
+      });
+    }
 
     function collectTargets() {
       splitHeads = Array.from(document.querySelectorAll("[data-scroll-scene]"));
       cards = Array.from(document.querySelectorAll("[data-scrub-card]"));
       mediaClips = Array.from(document.querySelectorAll("[data-scrub-media]"));
+      hamperIncludes = Array.from(document.querySelectorAll(".hamper-includes li"));
       blocks = Array.from(document.querySelectorAll("[data-scrub-block]"));
       specItems = Array.from(document.querySelectorAll("[data-scrub-list] li"));
       wipes = Array.from(document.querySelectorAll("[data-scrub-wipe]"));
@@ -239,46 +273,48 @@
         });
       });
 
-      cards.forEach((card, i) => {
-        // Assign lateral direction for twin hamper wing slides and visual cards
-        card.style.setProperty("--dir", i % 2 === 1 ? "-1" : "1");
+      const gridCards = Array.from(document.querySelectorAll("#productGrid [data-scrub-card]"));
+      gridCards.forEach((card) => {
+        const idx = parseInt(card.getAttribute("data-scrub-card") || "0", 10);
+        if (card.classList.contains("product-card--lead")) {
+          card.style.setProperty("--col-dir", "0");
+        } else {
+          const secIdx = gridCards[0]?.classList.contains("product-card--lead") ? idx - 1 : idx;
+          const col = ((secIdx % 3) + 3) % 3;
+          card.style.setProperty("--col-dir", col === 0 ? "-1" : col === 2 ? "1" : "0");
+        }
+      });
+
+      const twinHampers = Array.from(document.querySelectorAll(".hamper-card:not(.hamper-card--lead)"));
+      twinHampers.forEach((card, i) => {
+        card.style.setProperty("--dir", i % 2 === 0 ? "-1" : "1");
       });
 
       quoteCards.forEach((card, i) => {
         card.style.setProperty("--dir", i % 2 === 0 ? "-1" : "1");
       });
+
+      measureGeometry();
     }
 
-    /**
-     * Evaluates a target element into bidirectional 3-phase normalized values:
-     * - inVal  (0..1): 0 below bottom edge -> 1 as top reaches comfortable active height
-     * - outVal (0..1): 0 throughout readable viewport presence -> 1 only once bottom passes upper exit zone
-     */
-    function threePhase(el, winH, { enterOffset = 0, exitOffset = 0, exitTopRatio = 0.24 } = {}) {
-      const r = el.getBoundingClientRect();
-      const enterStart = winH * (0.98 + enterOffset);
-      const enterEnd = winH * (0.64 + enterOffset * 0.45);
-      const rawIn = enterStart > enterEnd ? (enterStart - r.top) / (enterStart - enterEnd) : 1;
-      const inVal = smoothstep(clamp01(rawIn));
+    function measureGeometry() {
+      winH = window.innerHeight || 900;
+      docHeight = document.documentElement.scrollHeight;
+      maxScroll = Math.max(0, docHeight - winH);
+      targetY = Math.min(targetY, maxScroll);
+      currentY = Math.min(currentY, maxScroll);
 
-      const exitStart = winH * (exitTopRatio - exitOffset * 0.03);
-      const exitEnd = -winH * 0.08;
-      const rawOut = exitStart > exitEnd ? (exitStart - r.bottom) / (exitStart - exitEnd) : 0;
-      const outVal = smoothstep(clamp01(rawOut));
-
-      return { inVal, outVal, rect: r };
-    }
-
-    function applyPhase(el, inVal, outVal) {
-      el.style.setProperty("--in", inVal.toFixed(3));
-      el.style.setProperty("--out", outVal.toFixed(3));
-    }
-
-    function resetAllToNeutral() {
-      const phased = [
+      [
+        heroSection,
+        customSection,
+        catalogControls,
+        summaryCard,
+        bulkFormWrap,
+        footerWordmark,
         ...splitHeads,
         ...cards,
         ...mediaClips,
+        ...hamperIncludes,
         ...blocks,
         ...specItems,
         ...wipes,
@@ -287,6 +323,62 @@
         ...faqItems,
         ...contactCards,
         ...aboutCopyItems,
+        ...aboutLedgerCols,
+        ...depthLayers,
+        ...zoomImages
+      ]
+        .filter(Boolean)
+        .forEach(recordGeo);
+
+      needsMeasure = false;
+    }
+
+    /**
+     * Evaluates a cached target against rendered scroll position y (zero reflow per frame).
+     */
+    function threePhaseCached(el, y, { enterOffset = 0, exitOffset = 0, exitTopRatio = 0.2 } = {}) {
+      const g = geoCache.get(el);
+      if (!g) return { inVal: 1, outVal: 0 };
+
+      const top = g.top - y;
+      const bottom = top + g.height;
+
+      const enterStart = winH * (0.99 + enterOffset);
+      const enterEnd = winH * (0.62 + enterOffset * 0.42);
+      const rawIn = enterStart > enterEnd ? (enterStart - top) / (enterStart - enterEnd) : 1;
+      const inVal = smoothstep(clamp01(rawIn));
+
+      const exitStart = winH * (exitTopRatio - exitOffset * 0.03);
+      const exitEnd = -winH * 0.08;
+      const rawOut = exitStart > exitEnd ? (exitStart - bottom) / (exitStart - exitEnd) : 0;
+      const outVal = smoothstep(clamp01(rawOut));
+
+      return { inVal, outVal };
+    }
+
+    function applyPhase(el, inVal, outVal) {
+      el.style.setProperty("--in", inVal.toFixed(3));
+      el.style.setProperty("--out", outVal.toFixed(3));
+      const bodyLag = clamp01((inVal - 0.16) / 0.84);
+      el.style.setProperty("--in-body", (bodyLag * bodyLag * (3 - 2 * bodyLag)).toFixed(3));
+    }
+
+    function resetAllToNeutral() {
+      document.documentElement.classList.remove("has-smooth-scroll");
+      const phased = [
+        ...splitHeads,
+        ...cards,
+        ...mediaClips,
+        ...hamperIncludes,
+        ...blocks,
+        ...specItems,
+        ...wipes,
+        ...quotes,
+        ...quoteCards,
+        ...faqItems,
+        ...contactCards,
+        ...aboutCopyItems,
+        ...aboutLedgerCols,
         catalogControls,
         summaryCard,
         bulkFormWrap,
@@ -300,6 +392,7 @@
       phased.forEach((el) => {
         el.style.setProperty("--in", "1");
         el.style.setProperty("--out", "0");
+        el.style.setProperty("--in-body", "1");
       });
 
       if (heroSection) heroSection.style.setProperty("--hero-out", "0");
@@ -310,27 +403,26 @@
       zoomImages.forEach((img) => (img.style.transform = ""));
     }
 
-    function tick() {
-      raf = 0;
-      const winH = window.innerHeight || 900;
-      const docEl = document.documentElement;
-      const maxScroll = docEl.scrollHeight - winH;
-      const scrollY = window.scrollY;
-      const docProgress = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
+    function renderAtScroll(y) {
+      const docProgress = maxScroll > 0 ? clamp01(y / maxScroll) : 0;
 
       if (rail) rail.style.transform = `scaleX(${docProgress.toFixed(4)})`;
-      if (cue) cue.classList.toggle("is-hidden", scrollY > 90);
+      if (cue) cue.classList.toggle("is-hidden", y > 85);
 
-      // Mobile & reduced motion: preserve native untouched layout
+      // Mobile & reduced motion: keep desktop engine neutral
       if (!desktopMotionQuery.matches) {
         resetAllToNeutral();
         return;
       }
 
-      // 1. Hero Exit Choreography (Entering handled on load; smooth bidirectional Exit on scroll)
+      document.documentElement.classList.add("has-smooth-scroll");
+      if (needsMeasure) measureGeometry();
+
+      // 1. Hero -> Catalogue Coordinated Cross-Exit
       if (heroSection) {
-        const hr = heroSection.getBoundingClientRect();
-        const heroOut = smoothstep(clamp01(-hr.top / Math.max(360, hr.height * 0.72)));
+        const hg = geoCache.get(heroSection) || { top: 0, height: 660 };
+        const hrTop = hg.top - y;
+        const heroOut = smoothstep(clamp01(-hrTop / Math.max(360, hg.height * 0.72)));
         heroSection.style.setProperty("--hero-out", heroOut.toFixed(4));
         if (heroCopy) applyPhase(heroCopy, 1, heroOut);
         if (heroArch) applyPhase(heroArch, 1, heroOut);
@@ -338,138 +430,294 @@
         if (heroLedger) applyPhase(heroLedger, 1, heroOut);
       }
 
-      // 2. Bounded Depth & Image Zoom (Hero & About arch frames)
+      // 2. Bounded Optical Depth & Breath Zoom (Hero & About arch frames)
       const mid = winH / 2;
       depthLayers.forEach((el) => {
         if (el === heroArch || el === heroInset) return;
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -120 || r.top > winH + 120) return;
-        const off = (r.top + r.height / 2 - mid) / mid;
+        const g = geoCache.get(el);
+        if (!g) return;
+        const rTop = g.top - y;
+        const rBot = rTop + g.height;
+        if (rBot < -140 || rTop > winH + 140) return;
+        const off = (rTop + g.height / 2 - mid) / mid;
         const depth = parseFloat(el.dataset.depth) || 0.14;
-        const y = Math.max(-24, Math.min(24, -off * 24 * depth * 2));
-        el.style.setProperty("--depth-y", `${y.toFixed(2)}px`);
+        const dy = Math.max(-26, Math.min(26, -off * 26 * depth * 2));
+        el.style.setProperty("--depth-y", `${dy.toFixed(2)}px`);
       });
 
       zoomImages.forEach((img) => {
-        const r = img.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > winH + 80) return;
-        const dist = Math.abs(r.top + r.height / 2 - mid) / mid;
-        const scale = 1 + (1 - Math.min(1, dist)) * 0.035;
+        const g = geoCache.get(img);
+        if (!g) return;
+        const rTop = g.top - y;
+        const rBot = rTop + g.height;
+        if (rBot < -100 || rTop > winH + 100) return;
+        const dist = Math.abs(rTop + g.height / 2 - mid) / mid;
+        const scale = 1 + (1 - Math.min(1, dist)) * 0.04;
         img.style.transform = `scale(${scale.toFixed(4)})`;
       });
 
-      // 3. Split Section Headings (Horizontal opposing entry -> centered active -> smooth exit)
+      // 3. Section Split Headers (Opposing horizontal glide across entrance & exit)
       splitHeads.forEach((scene) => {
-        const p = threePhase(scene, winH, { enterOffset: 0.01, exitOffset: 0, exitTopRatio: 0.15 });
+        const p = threePhaseCached(scene, y, { enterOffset: 0.015, exitOffset: 0, exitTopRatio: 0.15 });
         applyPhase(scene, p.inVal, p.outVal);
       });
 
-      // 4. Catalogue Controls & Product Cards + Asymmetric Hampers (Individual stagger & 3D deck)
+      // 4. Catalogue Controls & Sculptural 3-Column / Wing Cards
       if (catalogControls) {
-        const p = threePhase(catalogControls, winH, { enterOffset: 0.01, exitOffset: 0 });
+        const p = threePhaseCached(catalogControls, y, { enterOffset: 0.01, exitOffset: 0, exitTopRatio: 0.18 });
         applyPhase(catalogControls, p.inVal, p.outVal);
       }
 
       cards.forEach((card) => {
         const idx = parseInt(card.getAttribute("data-scrub-card") || "0", 10);
-        const col = idx === 0 ? 0 : idx % 3;
-        const p = threePhase(card, winH, { enterOffset: col * 0.055, exitOffset: col * 0.5 });
+        const isProductGrid = Boolean(card.closest("#productGrid"));
+        const col = isProductGrid ? (idx === 0 ? 0 : (idx - 1) % 3) : idx % 2;
+        const p = threePhaseCached(card, y, {
+          enterOffset: col * 0.055,
+          exitOffset: col * 0.45,
+          exitTopRatio: 0.22
+        });
         applyPhase(card, p.inVal, p.outVal);
       });
 
       mediaClips.forEach((media) => {
-        const p = threePhase(media, winH, { enterOffset: 0.02, exitOffset: 0 });
+        const p = threePhaseCached(media, y, { enterOffset: 0.02, exitOffset: 0, exitTopRatio: 0.22 });
         applyPhase(media, p.inVal, p.outVal);
       });
 
-      // 5. Customised Cake Studio (Cascading form blocks + Sticky Slip)
+      hamperIncludes.forEach((li, i) => {
+        const p = threePhaseCached(li, y, { enterOffset: 0.03 + (i % 5) * 0.025, exitOffset: 0 });
+        applyPhase(li, p.inVal, p.outVal);
+      });
+
+      // 5. Custom Cake Studio (Alternating fold blocks + Atelier Slip counterweight)
       blocks.forEach((block) => {
         const step = parseInt(block.getAttribute("data-scrub-block") || "0", 10);
-        const p = threePhase(block, winH, { enterOffset: step * 0.035, exitOffset: step * 0.4 });
+        const p = threePhaseCached(block, y, { enterOffset: step * 0.04, exitOffset: step * 0.4 });
         applyPhase(block, p.inVal, p.outVal);
       });
 
-      if (summaryCard) {
-        const customSection = document.getElementById("custom-cake");
-        if (customSection) {
-          const sr = customSection.getBoundingClientRect();
-          const enterEnd = winH * 0.68;
-          const enterIn = smoothstep(clamp01((winH * 0.98 - sr.top) / (winH * 0.98 - enterEnd)));
-          const secOut = smoothstep(clamp01((winH * 0.34 - sr.bottom) / (winH * 0.34)));
+      if (summaryCard && customSection) {
+        const sg = geoCache.get(customSection);
+        if (sg) {
+          const srTop = sg.top - y;
+          const srBottom = srTop + sg.height;
+          const enterEnd = winH * 0.66;
+          const enterIn = smoothstep(clamp01((winH * 0.99 - srTop) / (winH * 0.99 - enterEnd)));
+          const secOut = smoothstep(clamp01((winH * 0.36 - srBottom) / (winH * 0.36)));
           applyPhase(summaryCard, enterIn, secOut);
         }
       }
 
-      // 6. Bulk Orders & Business Collabs (Line-by-line Spec Cascade + Curtain Form)
+      // 6. Bulk Orders & Collabs (Clip-wipe spec rows + perspective vault form)
       specItems.forEach((li, i) => {
-        const p = threePhase(li, winH, { enterOffset: i * 0.045, exitOffset: i * 0.45 });
+        const p = threePhaseCached(li, y, { enterOffset: i * 0.05, exitOffset: i * 0.4 });
         applyPhase(li, p.inVal, p.outVal);
       });
 
       if (bulkFormWrap) {
-        const p = threePhase(bulkFormWrap, winH, { enterOffset: 0.02, exitOffset: 0 });
+        const p = threePhaseCached(bulkFormWrap, y, { enterOffset: 0.025, exitOffset: 0 });
         applyPhase(bulkFormWrap, p.inVal, p.outVal);
       }
 
-      // 7. About Us Story (Arch Doorway Wipe + Editorial Typography Cascade)
+      // 7. About Story (Arch Portal + Line Cascade + 3-Beat Ledger Pillars)
       wipes.forEach((w) => {
-        const p = threePhase(w, winH, { enterOffset: 0.02, exitOffset: 0 });
+        const p = threePhaseCached(w, y, { enterOffset: 0.02, exitOffset: 0 });
         applyPhase(w, p.inVal, p.outVal);
       });
 
       aboutCopyItems.forEach((el, i) => {
-        const p = threePhase(el, winH, { enterOffset: i * 0.04, exitOffset: i * 0.4 });
+        const p = threePhaseCached(el, y, { enterOffset: i * 0.045, exitOffset: i * 0.4 });
         applyPhase(el, p.inVal, p.outVal);
       });
 
+      aboutLedgerCols.forEach((col, i) => {
+        const p = threePhaseCached(col, y, { enterOffset: 0.04 + i * 0.05, exitOffset: i * 0.35 });
+        applyPhase(col, p.inVal, p.outVal);
+      });
+
       quotes.forEach((q) => {
-        const p = threePhase(q, winH, { enterOffset: 0.03, exitOffset: 0 });
+        const p = threePhaseCached(q, y, { enterOffset: 0.03, exitOffset: 0 });
         applyPhase(q, p.inVal, p.outVal);
       });
 
-      // 8. Testimonials (Counter-tilted 2x2 diagonal spread)
+      // 8. Testimonials (Counter-Stepped Broadsheet Plates)
       quoteCards.forEach((card, i) => {
         const col = i % 2;
-        const p = threePhase(card, winH, { enterOffset: col * 0.06, exitOffset: col * 0.5 });
+        const row = Math.floor(i / 2);
+        const p = threePhaseCached(card, y, { enterOffset: col * 0.06 + row * 0.02, exitOffset: col * 0.45 });
         applyPhase(card, p.inVal, p.outVal);
       });
 
-      // 9. FAQ Piano-Key Cascade
+      // 9. FAQs Spine-Fold Rows
       faqItems.forEach((item, i) => {
-        const p = threePhase(item, winH, { enterOffset: (i % 5) * 0.03, exitOffset: (i % 5) * 0.35 });
+        const p = threePhaseCached(item, y, { enterOffset: (i % 5) * 0.035, exitOffset: (i % 5) * 0.35 });
         applyPhase(item, p.inVal, p.outVal);
       });
 
       // 10. Colophon Contact Cards & Wordmark (Complete arrival cleanly near maxScroll)
-      const bottomArrival = maxScroll > 0 ? smoothstep(clamp01((scrollY - (maxScroll - 280)) / 190)) : 1;
+      const bottomArrival = maxScroll > 0 ? smoothstep(clamp01((y - (maxScroll - 280)) / 190)) : 1;
       contactCards.forEach((card, i) => {
-        const p = threePhase(card, winH, { enterOffset: i * 0.04, exitOffset: 0 });
+        const p = threePhaseCached(card, y, { enterOffset: i * 0.045, exitOffset: 0 });
         applyPhase(card, Math.max(p.inVal, bottomArrival), 0);
       });
 
       if (footerWordmark) {
-        const p = threePhase(footerWordmark, winH, { enterOffset: 0.05, exitOffset: 0 });
+        const p = threePhaseCached(footerWordmark, y, { enterOffset: 0.05, exitOffset: 0 });
         applyPhase(footerWordmark, Math.max(p.inVal, bottomArrival), 0);
       }
     }
 
-    function schedule() {
-      if (!raf) raf = window.requestAnimationFrame(tick);
+    function frame(now) {
+      raf = 0;
+      if (!desktopMotionQuery.matches) {
+        lastTime = 0;
+        renderAtScroll(window.scrollY);
+        return;
+      }
+
+      const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
+      lastTime = now;
+
+      const diff = targetY - currentY;
+      // Exponential lerp with crisp acceleration & natural glide deceleration
+      const alpha = 1 - Math.exp(-9.8 * dt);
+
+      if (Math.abs(diff) > 0.35) {
+        currentY += diff * alpha;
+        lastWrittenScrollY = currentY;
+        window.scrollTo({ top: currentY, behavior: "instant" });
+        lastWrittenScrollY = window.scrollY;
+        renderAtScroll(currentY);
+        raf = window.requestAnimationFrame(frame);
+      } else {
+        currentY = targetY;
+        lastTime = 0;
+        if (Math.abs(window.scrollY - currentY) > 0.5) {
+          window.scrollTo({ top: currentY, behavior: "instant" });
+        }
+        lastWrittenScrollY = window.scrollY;
+        renderAtScroll(window.scrollY);
+      }
+    }
+
+    function kick() {
+      if (!raf) {
+        lastTime = 0;
+        raf = window.requestAnimationFrame(frame);
+      }
+    }
+
+    // Native wheel handler: smooth interpolation on desktop, never hijacks drawers/modals/inputs
+    function onWheel(e) {
+      if (!desktopMotionQuery.matches || e.ctrlKey) return;
+      if (e.target && e.target.closest) {
+        if (e.target.closest(".drawer.open, .modal.open, textarea, select")) return;
+      }
+      e.preventDefault();
+
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 24;
+      else if (e.deltaMode === 2) delta *= winH * 0.85;
+
+      // Sync target smoothly if user previously scrolled via scrollbar/keyboard
+      if (!raf && Math.abs(window.scrollY - currentY) > 2) {
+        currentY = targetY = window.scrollY;
+      }
+
+      targetY = Math.max(0, Math.min(maxScroll, targetY + delta));
+      kick();
+    }
+
+    // Smoothly interpolate desktop hash anchor links using the same engine
+    function onAnchorClick(e) {
+      if (!desktopMotionQuery.matches) return;
+      const link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      const targetEl = href === "#top" ? document.body : document.querySelector(href);
+      if (!targetEl) return;
+
+      e.preventDefault();
+      measureGeometry();
+      const offset = href === "#top" ? 0 : Math.max(0, docOffsetTop(targetEl) - 72);
+      targetY = Math.min(maxScroll, offset);
+      kick();
+    }
+
+    // External native scroll (scrollbar drag, keyboard PageDown/Arrows/Home/End, scrollIntoView)
+    function onNativeScroll() {
+      if (raf && Math.abs(window.scrollY - lastWrittenScrollY) <= 3) {
+        return;
+      }
+      if (!raf && Math.abs(window.scrollY - lastWrittenScrollY) <= 2) {
+        return;
+      }
+      if (raf) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+        lastTime = 0;
+      }
+      currentY = targetY = lastWrittenScrollY = window.scrollY;
+      renderAtScroll(currentY);
+    }
+
+    // Keyboard scroll keys immediately hand control back to native scroll positioning
+    function onKeyDown(e) {
+      if (!desktopMotionQuery.matches) return;
+      const tag = e.target && e.target.tagName;
+      if (tag && /^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) {
+        if (raf) {
+          window.cancelAnimationFrame(raf);
+          raf = 0;
+          lastTime = 0;
+        }
+        currentY = targetY = lastWrittenScrollY = window.scrollY;
+      }
+    }
+
+    function onResize() {
+      measureGeometry();
+      currentY = targetY = lastWrittenScrollY = window.scrollY;
+      renderAtScroll(currentY);
     }
 
     collectTargets();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    document.addEventListener("click", onAnchorClick);
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => {
+        needsMeasure = true;
+        if (!raf) renderAtScroll(window.scrollY);
+      });
+      ro.observe(document.body);
+    }
     desktopMotionQuery.addEventListener("change", () => {
       mountHeroWordSplit();
-      schedule();
+      currentY = targetY = window.scrollY;
+      measureGeometry();
+      renderAtScroll(currentY);
     });
-    tick();
+    renderAtScroll(window.scrollY);
 
     return {
       refresh() {
         collectTargets();
-        tick();
+        renderAtScroll(window.scrollY);
+      },
+      debugState() {
+        return {
+          currentY: Math.round(currentY * 10) / 10,
+          targetY: Math.round(targetY * 10) / 10,
+          isAnimating: Boolean(raf),
+          maxScroll,
+          smoothScrollActive: document.documentElement.classList.contains("has-smooth-scroll")
+        };
       }
     };
   }
@@ -607,14 +855,14 @@
       "[data-scroll-scene] .section-subtitle",
       ".catalog-controls",
       "#productGrid .product-card",
-      "#hamperGrid .hamper-card",
+      "#hamperGrid",
       "[data-scrub-block]",
       ".summary-card",
       "[data-scrub-list] li",
       ".bulk-form-wrap",
       ".about-image",
       ".about-copy > *",
-      "[data-scrub-quote-card]",
+      "#testimonialGrid",
       ".faq-item",
       ".newsletter-box",
       ".contact-card",
@@ -705,6 +953,7 @@
       if (scrollEngine) scrollEngine.refresh();
       if (mobileChoreo) mobileChoreo.refresh();
     },
+    getScrollDebug: () => (scrollEngine ? scrollEngine.debugState() : null),
     mountPointerFields: (root = document) => {
       root.querySelectorAll("[data-fx]").forEach((surface) => {
         if (!surface.dataset.fxMounted) {

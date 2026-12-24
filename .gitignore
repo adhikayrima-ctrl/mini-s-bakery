@@ -3,6 +3,7 @@
 .agent/
 _agents/
 _agent/
+.impeccable/
 skills-lock.json
 AGENTS.md
 GEMINI.md

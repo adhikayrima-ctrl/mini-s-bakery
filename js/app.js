@@ -1,19 +1,30 @@
 /**
  * Mini's Bakery — Main Application Logic
- * Handles Catalogue, Search/Filter, Wishlist, Cart, Coupons,
+ * Handles Catalogue, Search/Filter, Wishlist, Bag, Coupons,
  * Custom Cake Calculator, Bulk/Collab Forms, WhatsApp Ordering & Persistence.
  */
 
 (function () {
   "use strict";
 
-  const CFG = window.BAKERY_DATA ? window.BAKERY_CONFIG : {};
+  const CFG = window.BAKERY_CONFIG || {};
   const DATA = window.BAKERY_DATA || {};
 
   const STORAGE_KEYS = {
     cart: "minis_bakery_cart_v1",
     wishlist: "minis_bakery_wishlist_v1",
     coupon: "minis_bakery_coupon_v1"
+  };
+
+  const ICONS = {
+    heartOutline:
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    heartFilled:
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    star:
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    plus:
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
   };
 
   // Application State
@@ -53,23 +64,25 @@
     const container = document.getElementById("toastContainer");
     if (!container) return;
     const toast = document.createElement("div");
-    toast.className = "toast";
+    toast.className = "toast toast--enter";
     toast.textContent = message;
     container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.classList.remove("toast--enter");
+    });
+
     setTimeout(() => {
-      toast.style.opacity = "0";
-      toast.style.transform = "translateY(8px)";
-      toast.style.transition = "all 0.25s ease";
-      setTimeout(() => toast.remove(), 260);
+      toast.classList.add("toast--enter");
+      setTimeout(() => toast.remove(), 360);
     }, 2800);
   }
 
   function bumpBadge(id) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.classList.remove("bump");
-    void el.offsetWidth;
     el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 220);
   }
 
   function buildWhatsAppUrl(text) {
@@ -144,9 +157,13 @@
   // Navigation & Header
   function initNavigation() {
     const header = document.getElementById("siteHeader");
-    window.addEventListener("scroll", () => {
-      if (header) header.classList.toggle("scrolled", window.scrollY > 20);
-    }, { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (header) header.classList.toggle("scrolled", window.scrollY > 20);
+      },
+      { passive: true }
+    );
 
     const mobileNav = document.getElementById("mobileNav");
     const openBtn = document.getElementById("openMobileNavBtn");
@@ -170,7 +187,7 @@
     if (searchBtn && searchInput) {
       searchBtn.addEventListener("click", () => {
         document.getElementById("catalogue")?.scrollIntoView({ behavior: "smooth" });
-        setTimeout(() => searchInput.focus(), 400);
+        setTimeout(() => searchInput.focus(), 350);
       });
     }
   }
@@ -182,7 +199,7 @@
     wrap.innerHTML = DATA.categories
       .map(
         (cat) =>
-          `<button type="button" class="pill-btn ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}" role="tab">${cat.label}</button>`
+          `<button type="button" class="pill-btn ${state.category === cat.id ? "active" : ""}" data-cat="${cat.id}" role="tab" aria-selected="${state.category === cat.id}">${cat.label}</button>`
       )
       .join("");
 
@@ -190,7 +207,11 @@
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
       state.category = btn.getAttribute("data-cat");
-      wrap.querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      wrap.querySelectorAll(".pill-btn").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
       renderProducts();
     });
 
@@ -237,28 +258,29 @@
 
     if (products.length === 0) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
-        <p style="font-size:1.05rem;font-weight:600;margin-bottom:6px;">No treats matched your search.</p>
-        <p style="font-size:0.9rem;">Try clearing your search or switching to "All Treats".</p>
+        <p style="font-size:1.05rem;font-weight:600;margin-bottom:6px;margin-inline:auto;">No treats matched your search.</p>
+        <p style="font-size:0.9rem;margin-inline:auto;">Try clearing your search or switching to "All Treats".</p>
       </div>`;
       return;
     }
 
     grid.innerHTML = products
-      .map((p) => {
+      .map((p, idx) => {
         const wished = state.wishlist.includes(p.id);
+        const isLead = state.category === "all" && !state.search && idx === 0;
         return `
-          <article class="product-card">
+          <article class="product-card ${isLead ? "product-card--lead" : ""}">
             <div class="product-media">
               <img src="${p.image}" alt="${p.name}" loading="lazy" />
               ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ""}
-              <button type="button" class="wishlist-toggle ${wished ? "active" : ""}" data-wish="${p.id}" aria-label="Toggle wishlist for ${p.name}">
-                ${wished ? "♥" : "♡"}
+              <button type="button" class="wishlist-toggle ${wished ? "active" : ""}" data-wish="${p.id}" aria-label="Toggle wishlist for ${p.name}" aria-pressed="${wished}">
+                ${wished ? ICONS.heartFilled : ICONS.heartOutline}
               </button>
             </div>
             <div class="product-body">
               <div class="product-meta">
-                <span>${p.weight}${p.egglessAvailable ? " · Eggless Option" : ""}</span>
-                <span class="product-rating">★ ${p.rating} (${p.reviews})</span>
+                <span>${p.weight}${p.egglessAvailable ? " · Eggless Ready" : ""}</span>
+                <span class="product-rating">${ICONS.star} ${p.rating} (${p.reviews})</span>
               </div>
               <h3 class="product-title">${p.name}</h3>
               <p class="product-desc">${p.description}</p>
@@ -276,7 +298,7 @@
       .join("");
   }
 
-  // Event delegation for product grid & hampers
+  // Event delegation for product grid & wishlist
   document.addEventListener("click", (e) => {
     const addBtn = e.target.closest("[data-add-cart]");
     if (addBtn) {
@@ -300,7 +322,7 @@
       showToast("Removed from wishlist");
     } else {
       state.wishlist.push(productId);
-      showToast("Saved to wishlist ♥");
+      showToast("Saved to wishlist");
     }
     saveJSON(STORAGE_KEYS.wishlist, state.wishlist);
     updateWishlistUI();
@@ -316,7 +338,7 @@
     if (!body) return;
 
     if (state.wishlist.length === 0) {
-      body.innerHTML = `<div class="empty-state">Your wishlist is empty. Tap ♡ on any treat to save it for later!</div>`;
+      body.innerHTML = `<div class="empty-state">Your wishlist is empty. Tap the heart icon on any treat to save it for later.</div>`;
       return;
     }
 
@@ -328,8 +350,8 @@
           <div class="drawer-item">
             <img src="${p.image}" alt="${p.name}" />
             <div>
-              <strong style="display:block;font-size:0.95rem;">${p.name}</strong>
-              <span style="font-size:0.84rem;color:var(--choco-500);">${formatMoney(p.price)} · ${p.weight}</span>
+              <strong style="display:block;font-size:0.95rem;color:var(--ink-cacao);">${p.name}</strong>
+              <span class="tabular" style="font-size:0.84rem;color:var(--ink-muted);">${formatMoney(p.price)} · ${p.weight}</span>
               <div style="display:flex;gap:8px;margin-top:8px;">
                 <button type="button" class="btn btn--primary btn--sm" data-move-cart="${p.id}">Move to Bag</button>
                 <button type="button" class="btn btn--outline btn--sm" data-wish="${p.id}">Remove</button>
@@ -438,7 +460,7 @@
     if (!body) return;
 
     if (state.cart.length === 0) {
-      body.innerHTML = `<div class="empty-state">Your bakery bag is empty. Explore our menu or design a custom cake!</div>`;
+      body.innerHTML = `<div class="empty-state">Your bakery bag is empty. Explore our menu or design a custom cake.</div>`;
       if (totalsEl) totalsEl.innerHTML = "";
       if (checkoutBtn) checkoutBtn.disabled = true;
       return;
@@ -452,16 +474,16 @@
         <div class="drawer-item">
           <img src="${item.image}" alt="${item.name}" />
           <div>
-            <strong style="display:block;font-size:0.94rem;">${item.name}</strong>
-            <span style="font-size:0.8rem;color:var(--choco-500);">${item.weight}</span>
-            ${item.customDetails ? `<p style="font-size:0.76rem;color:var(--choco-700);margin-top:3px;">${item.customDetails}</p>` : ""}
+            <strong style="display:block;font-size:0.94rem;color:var(--ink-cacao);">${item.name}</strong>
+            <span style="font-size:0.8rem;color:var(--ink-muted);">${item.weight}</span>
+            ${item.customDetails ? `<p style="font-size:0.76rem;color:var(--ink-body);margin-top:3px;">${item.customDetails}</p>` : ""}
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
               <div class="qty-controls">
                 <button type="button" data-qty-dec="${idx}" aria-label="Decrease quantity">−</button>
                 <span>${item.qty}</span>
                 <button type="button" data-qty-inc="${idx}" aria-label="Increase quantity">+</button>
               </div>
-              <strong>${formatMoney(item.price * item.qty)}</strong>
+              <strong class="tabular" style="color:var(--ink-cacao);">${formatMoney(item.price * item.qty)}</strong>
             </div>
           </div>
         </div>
@@ -517,26 +539,28 @@
     state.appliedCoupon = coupon.code;
     saveJSON(STORAGE_KEYS.coupon, coupon.code);
     updateCartUI();
-    showToast(`Coupon ${coupon.code} applied!`);
+    showToast(`Coupon ${coupon.code} applied`);
   }
 
-  // Gift Hampers
+  // Asymmetric Gift Hampers (First item leads horizontally)
   function renderHampers() {
     const grid = document.getElementById("hamperGrid");
     if (!grid || !DATA.hampers) return;
     grid.innerHTML = DATA.hampers
       .map(
-        (h) => `
-        <article class="hamper-card reveal">
-          <img src="${h.image}" alt="${h.title}" loading="lazy" />
+        (h, index) => `
+        <article class="hamper-card ${index === 0 ? "hamper-card--lead" : ""} reveal">
+          <div class="hamper-media">
+            <img src="${h.image}" alt="${h.title}" loading="lazy" />
+          </div>
           <div class="hamper-body">
             <h3>${h.title}</h3>
             <p class="hamper-sub">${h.subtitle}</p>
             <ul class="hamper-includes">
               ${h.includes.map((inc) => `<li>${inc}</li>`).join("")}
             </ul>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <strong style="font-size:1.25rem;color:var(--choco-900);">${formatMoney(h.price)}</strong>
+            <div class="hamper-footer">
+              <strong class="hamper-price">${formatMoney(h.price)}</strong>
               <button type="button" class="btn btn--primary btn--sm" data-add-hamper="${h.id}">Add Hamper</button>
             </div>
           </div>
@@ -623,7 +647,7 @@
       const cake = getCustomCakeConfig(true);
       if (!cake) return;
       const msg = [
-        `🎂 *Custom Cake Order — ${CFG.businessName}*`,
+        `*Custom Cake Order — ${CFG.businessName}*`,
         `• Size: ${cake.size.label}`,
         `• Shape/Tier: ${cake.tier.label}`,
         `• Flavour: ${cake.flavour.label}`,
@@ -746,7 +770,11 @@
     document.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-tab");
-        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("[data-tab]").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === target));
       });
     });
@@ -757,7 +785,7 @@
         e.preventDefault();
         if (!validateForm(bulkForm)) return;
         const msg = [
-          `🎉 *Bulk / Event Order Enquiry — ${CFG.businessName}*`,
+          `*Bulk / Event Order Enquiry — ${CFG.businessName}*`,
           `• Name: ${document.getElementById("bulkName").value.trim()}`,
           `• Phone: ${document.getElementById("bulkPhone").value.trim()}`,
           `• Event Type: ${document.getElementById("bulkEventType").value}`,
@@ -776,7 +804,7 @@
         e.preventDefault();
         if (!validateForm(collabForm)) return;
         const msg = [
-          `🤝 *Business Collaboration Proposal — ${CFG.businessName}*`,
+          `*Business Collaboration Proposal — ${CFG.businessName}*`,
           `• Contact: ${document.getElementById("collabName").value.trim()}`,
           `• Brand/Business: ${document.getElementById("collabBusiness").value.trim()}`,
           `• Email: ${document.getElementById("collabEmail").value.trim()}`,
@@ -830,6 +858,13 @@
       el.addEventListener("click", () => closeModal(el.getAttribute("data-close-modal")));
     });
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".drawer.open").forEach((d) => closeDrawer(d.id));
+        document.querySelectorAll(".modal.open").forEach((m) => closeModal(m.id));
+      }
+    });
+
     document.getElementById("clearWishlistBtn")?.addEventListener("click", () => {
       state.wishlist = [];
       saveJSON(STORAGE_KEYS.wishlist, state.wishlist);
@@ -847,7 +882,7 @@
       const text = document.getElementById("confirmPreview")?.textContent || "";
       try {
         await navigator.clipboard.writeText(text);
-        showToast("Order text copied!");
+        showToast("Order text copied");
       } catch {
         showToast("Please copy the text manually");
       }
@@ -868,7 +903,7 @@
         summaryBox.innerHTML = `
           <strong>Order Summary (${state.cart.reduce((s, i) => s + i.qty, 0)} items)</strong><br/>
           Subtotal: ${formatMoney(t.subtotal)} · Discount: −${formatMoney(t.discount)} · Delivery: ${t.deliveryFee === 0 ? "FREE" : formatMoney(t.deliveryFee)}<br/>
-          <strong style="font-size:1.05rem;color:var(--choco-900);">Grand Total: ${formatMoney(t.total)}</strong>
+          <strong style="font-size:1.05rem;color:var(--ink-cacao);">Grand Total: ${formatMoney(t.total)}</strong>
         `;
       }
     };
@@ -897,7 +932,7 @@
         .join("\n");
 
       const msg = [
-        `🧁 *New Order — ${CFG.businessName}*`,
+        `*New Order — ${CFG.businessName}*`,
         ``,
         `*Items:*`,
         itemLines,
@@ -933,8 +968,8 @@
         (t) => `
         <article class="testimonial-card reveal">
           <div>
-            <div class="stars" aria-label="${t.rating} out of 5 stars">${"★".repeat(t.rating)}</div>
-            <p class="testimonial-quote" style="margin-top:12px;">"${t.quote}"</p>
+            <div class="stars" aria-label="${t.rating} out of 5 stars">${ICONS.star.repeat(t.rating)}</div>
+            <p class="testimonial-quote" style="margin-top:14px;">“${t.quote}”</p>
           </div>
           <div class="testimonial-author">
             <strong>${t.name}</strong>
@@ -955,7 +990,7 @@
         <div class="faq-item ${i === 0 ? "open" : ""}">
           <button type="button" class="faq-trigger" aria-expanded="${i === 0 ? "true" : "false"}">
             <span>${f.q}</span>
-            <span class="faq-icon">+</span>
+            <span class="faq-icon">${ICONS.plus}</span>
           </button>
           <div class="faq-answer" style="${i === 0 ? "max-height:220px;" : ""}">
             <p>${f.a}</p>
@@ -989,9 +1024,9 @@
         msgEl.textContent = "Please enter a valid email address.";
         return;
       }
-      msgEl.textContent = `Welcome to the Sweet Club, ${email}! Use code MINI10 at checkout.`;
+      msgEl.textContent = `Welcome to the Sweet Club, ${email}. Use code MINI10 at checkout.`;
       emailInput.value = "";
-      showToast("Subscribed to Mini's Sweet Club!");
+      showToast("Subscribed to Mini's Sweet Club");
     });
   }
 
@@ -1010,7 +1045,7 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
     els.forEach((el) => observer.observe(el));
   }

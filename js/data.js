@@ -101,7 +101,7 @@ window.BAKERY_DATA = {
       egglessAvailable: true,
       rating: 4.8,
       reviews: 89,
-      image: "assets/images/hero-bakery.jpg",
+      image: "assets/images/bread-croissant.jpg",
       description: "27-layer laminated French butter croissants baked golden each morning, paired with 36-hour fermented country sourdough.",
       tags: ["croissant", "sourdough", "breakfast", "bread", "fresh"]
     },
@@ -131,7 +131,7 @@ window.BAKERY_DATA = {
       egglessAvailable: true,
       rating: 5.0,
       reviews: 84,
-      image: "assets/images/hero-bakery.jpg",
+      image: "assets/images/hamper-gift.jpg",
       description: "Pastel keepsake box tied with satin ribbon containing 4 macarons, 4 brownies, sea-salt cookies, and a Belgian jar cake.",
       tags: ["hamper", "gift", "corporate", "festive", "macarons"]
     },
@@ -173,7 +173,7 @@ window.BAKERY_DATA = {
       title: "The Blossom Keepsake",
       subtitle: "Festive & Birthday Favourite",
       price: 1499,
-      image: "assets/images/hero-bakery.jpg",
+      image: "assets/images/hamper-gift.jpg",
       includes: [
         "4 Parisian Pastel Macarons",
         "4 Belgian Walnut Brownies",
@@ -201,7 +201,7 @@ window.BAKERY_DATA = {
       title: "Morning Tea & Brunch Crate",
       subtitle: "Ideal for Hostess & Corporate Gifting",
       price: 1349,
-      image: "assets/images/hero-bakery.jpg",
+      image: "assets/images/bread-croissant.jpg",
       includes: [
         "4 Freshly Baked Butter Croissants",
         "1 Artisan Country Sourdough Loaf",

@@ -4,23 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mini's Bakery — Little Bites, Big Happiness.</title>
-  <meta name="description" content="Mini's Bakery: Handcrafted celebration cakes, cupcakes, Parisian macarons, brownies, gift hampers, and custom cakes baked fresh daily." />
+  <meta name="description" content="Mini's Bakery: Handcrafted celebration cakes, gourmet cupcakes, Parisian macarons, Belgian brownies, curated gift hampers, and custom cakes baked fresh daily." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Announcement Bar -->
+  <!-- Top Utility Notice -->
   <div class="announcement-bar">
-    Freshly baked daily · Free delivery above ₹999 · Use code <strong>MINI10</strong> for 10% off or <strong>FREESHIP</strong>
+    <span>Baked fresh daily in small batches · Free local delivery above ₹999 · Codes <strong>MINI10</strong> &amp; <strong>FREESHIP</strong></span>
   </div>
 
-  <!-- Sticky Header -->
+  <!-- Editorial Header -->
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Mini's Bakery Home">
-        <span class="brand-mark">M</span>
+        <span class="brand-mark" aria-hidden="true">M</span>
         <span class="brand-text">
           <span class="brand-name" data-config="businessName">Mini's Bakery</span>
           <span class="brand-tagline" data-config="tagline">Little Bites, Big Happiness.</span>
@@ -29,28 +29,28 @@
 
       <nav class="nav-links" aria-label="Main Navigation">
         <a href="#catalogue">Menu</a>
-        <a href="#custom-cake">Custom Cakes</a>
-        <a href="#hampers">Gift Hampers</a>
+        <a href="#custom-cake">Custom Studio</a>
+        <a href="#hampers">Hampers</a>
         <a href="#bulk-collab">Bulk &amp; Collabs</a>
-        <a href="#about">About</a>
+        <a href="#about">Story</a>
         <a href="#faqs">FAQs</a>
         <a href="#contact">Contact</a>
       </nav>
 
       <div class="header-actions">
-        <button class="icon-btn" id="openSearchBtn" aria-label="Search menu" title="Search menu">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <button type="button" class="icon-btn" id="openSearchBtn" aria-label="Search menu" title="Search menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
-        <button class="icon-btn" id="openWishlistBtn" aria-label="Open wishlist" title="Wishlist">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <button type="button" class="icon-btn" id="openWishlistBtn" aria-label="Open wishlist" title="Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           <span class="badge-count" id="wishlistCount">0</span>
         </button>
-        <button class="icon-btn" id="openCartBtn" aria-label="Open shopping cart" title="Shopping Cart">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <button type="button" class="icon-btn" id="openCartBtn" aria-label="Open shopping bag" title="Shopping Bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span class="badge-count" id="cartCount">0</span>
         </button>
-        <button class="icon-btn mobile-menu-btn" id="openMobileNavBtn" aria-label="Open menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <button type="button" class="icon-btn mobile-menu-btn" id="openMobileNavBtn" aria-label="Open navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
         </button>
       </div>
     </div>
@@ -62,79 +62,85 @@
     <div class="mobile-nav-panel">
       <div class="mobile-nav-header">
         <span class="brand-name">Mini's Bakery</span>
-        <button class="icon-btn" data-close-mobile aria-label="Close menu">&times;</button>
+        <button type="button" class="icon-btn" data-close-mobile aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="mobile-nav-links">
         <a href="#catalogue" data-close-mobile>Explore Menu</a>
-        <a href="#custom-cake" data-close-mobile>Custom Cake Builder</a>
+        <a href="#custom-cake" data-close-mobile>Custom Cake Studio</a>
         <a href="#hampers" data-close-mobile>Gift Hampers</a>
         <a href="#bulk-collab" data-close-mobile>Bulk Orders &amp; Collabs</a>
         <a href="#about" data-close-mobile>Our Story</a>
-        <a href="#testimonials" data-close-mobile>Testimonials</a>
+        <a href="#testimonials" data-close-mobile>Client Notes</a>
         <a href="#faqs" data-close-mobile>FAQs</a>
-        <a href="#contact" data-close-mobile>Contact Us</a>
+        <a href="#contact" data-close-mobile>Contact Studio</a>
       </div>
     </div>
   </div>
 
   <main id="top">
-    <!-- Hero Banner -->
+    <!-- Asymmetric Atelier Hero -->
     <section class="hero">
       <div class="container hero-grid">
-        <div class="hero-content reveal">
-          <p class="hero-script">Little Bites, Big Happiness.</p>
-          <h1 class="hero-title">Handcrafted Cakes &amp; <span>Artisan Pastries</span> Baked With Love</h1>
+        <div class="hero-content">
+          <p class="hero-note">Rose Garden Studio · Bengaluru</p>
+          <h1 class="hero-title">Handcrafted Cakes &amp; <span class="hero-accent">Artisan Pastries</span> Baked Daily</h1>
           <p class="hero-desc">
-            From velvety celebration cakes and pastel French macarons to warm Belgian chocolate brownies and bespoke gift hampers—every bite at Mini's Bakery is crafted fresh from scratch.
+            Single-origin Belgian chocolate, real Normandy butter, and pastel buttercream confections—made from scratch to anchor your table and celebrations.
           </p>
           <div class="hero-ctas">
             <a href="#catalogue" class="btn btn--primary">Explore the Menu</a>
             <a href="#custom-cake" class="btn btn--pink">Design a Custom Cake</a>
           </div>
-          <div class="hero-trust">
-            <div class="trust-item">
-              <strong>100% Freshly Baked</strong>
-              <span>Zero preservatives</span>
+          <dl class="hero-ledger">
+            <div class="ledger-cell">
+              <dt>100% Freshly Baked</dt>
+              <dd>Zero preservatives, small batches</dd>
             </div>
-            <div class="trust-item">
-              <strong>Eggless Friendly</strong>
-              <span>Available on request</span>
+            <div class="ledger-cell">
+              <dt>Eggless Craft</dt>
+              <dd>Available across signature cakes</dd>
             </div>
-            <div class="trust-item">
-              <strong>WhatsApp Ordering</strong>
-              <span>Instant confirmation</span>
+            <div class="ledger-cell">
+              <dt>4.9 / 5 Studio Rating</dt>
+              <dd>1,200+ celebrations delivered</dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        <div class="hero-visual reveal">
-          <div class="hero-image-frame">
-            <img src="assets/images/hero-bakery.jpg" alt="Mini's Bakery pastel pink cake, cupcakes, macarons and croissants" />
-          </div>
-          <div class="hero-float-card">
-            <div class="hero-float-icon">🎂</div>
-            <div>
-              <strong style="display:block;font-size:0.92rem;color:var(--choco-900);">4.9 ★ Rated Studio</strong>
-              <span style="font-size:0.78rem;color:var(--choco-500);">1,200+ happy celebrations</span>
-            </div>
+        <div class="hero-visual">
+          <figure class="hero-stage">
+            <img src="assets/images/hero-bakery.jpg" alt="Mini's Bakery pastel pink celebration cake surrounded by macarons, cupcakes, and croissants" width="900" height="675" />
+            <figcaption class="hero-caption">
+              <span>Signature Table</span>
+              <strong>Blush Berry &amp; Cacao Collection</strong>
+            </figcaption>
+          </figure>
+          <div class="hero-inset">
+            <img src="assets/images/cake-strawberry-velvet.jpg" alt="Pastel pink strawberry velvet layer cake detail" width="320" height="320" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Product Catalogue -->
+    <!-- Signature Bakery Catalogue -->
     <section class="section" id="catalogue">
       <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Signature Bakery Catalogue</h2>
-          <p class="section-subtitle">Filter by category, search your favourite flavours, save to your wishlist, or add straight to your cart.</p>
+        <div class="section-head-split reveal">
+          <div>
+            <h2 class="section-title">Signature Bakery Catalogue</h2>
+          </div>
+          <p class="section-subtitle">
+            Browse daily bakes by category, filter flavours in real time, bookmark favourites to your wishlist, or build your bag for WhatsApp checkout.
+          </p>
         </div>
 
         <div class="catalog-controls reveal">
           <div class="category-pills" id="categoryPills" role="tablist" aria-label="Product categories"></div>
           <div class="search-sort-wrap">
             <div class="search-box">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input type="search" id="searchInput" placeholder="Search cakes, brownies, macarons..." aria-label="Search products" />
             </div>
             <select id="sortSelect" class="sort-select" aria-label="Sort products">
@@ -150,66 +156,88 @@
       </div>
     </section>
 
-    <!-- Customised Cake Ordering with Price Calculator -->
-    <section class="section section--pink" id="custom-cake">
+    <!-- Customised Cake Studio & Price Calculator -->
+    <section class="section section--rose" id="custom-cake">
       <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Customised Cake &amp; Price Calculator</h2>
-          <p class="section-subtitle">Design your dream celebration cake below and see live pricing update automatically.</p>
+        <div class="section-head-split reveal">
+          <div>
+            <h2 class="section-title">Customised Cake Studio &amp; Price Calculator</h2>
+          </div>
+          <p class="section-subtitle">
+            Select your dimensions, sponge, frosting, and embellishments below. Your atelier estimate updates instantaneously.
+          </p>
         </div>
 
         <div class="cake-builder-grid">
           <form class="builder-card reveal" id="customCakeForm" novalidate>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="cakeSize">Cake Weight / Size *</label>
-                <select id="cakeSize" class="form-control"></select>
+            <div class="builder-block">
+              <h3 class="builder-legend">Dimensions &amp; Sponge</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="cakeSize">Cake Weight / Size *</label>
+                  <select id="cakeSize" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label for="cakeTier">Shape &amp; Tier *</label>
+                  <select id="cakeTier" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label for="cakeFlavour">Sponge &amp; Filling Flavour *</label>
+                  <select id="cakeFlavour" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label for="cakeDietary">Dietary Preference *</label>
+                  <select id="cakeDietary" class="form-control"></select>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="cakeTier">Shape &amp; Tier *</label>
-                <select id="cakeTier" class="form-control"></select>
+            </div>
+
+            <div class="builder-block">
+              <h3 class="builder-legend">Finish &amp; Celebration Date</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="cakeFrosting">Frosting &amp; Finish *</label>
+                  <select id="cakeFrosting" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label for="cakeDate">Celebration Date *</label>
+                  <input type="date" id="cakeDate" class="form-control" required />
+                  <span class="field-error" id="cakeDateError"></span>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="cakeFlavour">Sponge &amp; Filling Flavour *</label>
-                <select id="cakeFlavour" class="form-control"></select>
-              </div>
-              <div class="form-group">
-                <label for="cakeDietary">Dietary Preference *</label>
-                <select id="cakeDietary" class="form-control"></select>
-              </div>
-              <div class="form-group">
-                <label for="cakeFrosting">Frosting &amp; Finish *</label>
-                <select id="cakeFrosting" class="form-control"></select>
-              </div>
-              <div class="form-group">
-                <label for="cakeDate">Celebration Date *</label>
-                <input type="date" id="cakeDate" class="form-control" required />
-                <span class="field-error" id="cakeDateError"></span>
-              </div>
-              <div class="form-group form-group--full">
-                <label>Optional Toppers &amp; Embellishments</label>
-                <div class="addons-grid" id="cakeAddons"></div>
-              </div>
-              <div class="form-group">
-                <label for="cakeMessage">Message on Cake</label>
-                <input type="text" id="cakeMessage" class="form-control" maxlength="50" placeholder="e.g., Happy Birthday Aarav!" />
-              </div>
-              <div class="form-group">
-                <label for="cakeTheme">Colour Theme / Design Notes</label>
-                <input type="text" id="cakeTheme" class="form-control" placeholder="e.g., Pastel pink &amp; gold floral" />
+            </div>
+
+            <div class="builder-block">
+              <h3 class="builder-legend">Embellishments &amp; Inscription</h3>
+              <div class="form-grid">
+                <div class="form-group form-group--full">
+                  <label>Optional Toppers &amp; Accents</label>
+                  <div class="addons-grid" id="cakeAddons"></div>
+                </div>
+                <div class="form-group">
+                  <label for="cakeMessage">Message on Cake</label>
+                  <input type="text" id="cakeMessage" class="form-control" maxlength="50" placeholder="e.g., Happy Birthday Aarav!" />
+                </div>
+                <div class="form-group">
+                  <label for="cakeTheme">Colour Theme / Design Notes</label>
+                  <input type="text" id="cakeTheme" class="form-control" placeholder="e.g., Pastel pink &amp; gold floral" />
+                </div>
               </div>
             </div>
           </form>
 
           <aside class="summary-card reveal" aria-label="Custom cake price summary">
-            <h3>Your Custom Cake</h3>
+            <div class="summary-head">
+              <h3>Atelier Order Slip</h3>
+              <span>Live Estimate</span>
+            </div>
             <div class="summary-list" id="cakeSummaryList"></div>
             <div class="summary-total">
               <span>Estimated Total</span>
               <strong id="cakeTotalPrice">₹0</strong>
             </div>
             <div class="summary-actions">
-              <button type="button" class="btn btn--pink btn--block" id="addCustomCakeBtn">Add Custom Cake to Cart</button>
+              <button type="button" class="btn btn--pink btn--block" id="addCustomCakeBtn">Add Custom Cake to Bag</button>
               <button type="button" class="btn btn--whatsapp btn--block" id="whatsappCustomCakeBtn">Order Directly on WhatsApp</button>
             </div>
           </aside>
@@ -217,120 +245,134 @@
       </div>
     </section>
 
-    <!-- Gift Hampers -->
+    <!-- Curated Gift Hampers (Asymmetric Showcase) -->
     <section class="section" id="hampers">
       <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Luxury Bakery Gift Hampers</h2>
-          <p class="section-subtitle">Thoughtfully packed in keepsake pastel boxes with satin ribbons—perfect for birthdays, anniversaries, festivals &amp; corporate gifting.</p>
+        <div class="section-head-split reveal">
+          <div>
+            <h2 class="section-title">Luxury Bakery Gift Hampers</h2>
+          </div>
+          <p class="section-subtitle">
+            Packed in keepsake pastel boxes with satin cacao ribbons—curated for milestones, festive tables, and thoughtful gifting.
+          </p>
         </div>
-        <div class="hamper-grid" id="hamperGrid"></div>
+        <div class="hamper-showcase" id="hamperGrid"></div>
       </div>
     </section>
 
-    <!-- Bulk Orders & Business Collaboration Forms -->
-    <section class="section section--cream" id="bulk-collab">
-      <div class="container">
-        <div class="section-header reveal">
+    <!-- Bulk Orders & Business Collaborations -->
+    <section class="section section--rose" id="bulk-collab">
+      <div class="container bulk-split">
+        <div class="bulk-brief reveal">
           <h2 class="section-title">Bulk Orders &amp; Business Collaborations</h2>
-          <p class="section-subtitle">Planning a wedding, corporate event, or café partnership? Send us a structured request straight to WhatsApp.</p>
+          <p class="section-subtitle" style="margin-bottom:24px;">
+            Partner with our pastry kitchen for weddings, studio events, corporate gifting, or café dessert counters.
+          </p>
+          <ul class="spec-list">
+            <li><span>Minimum Order</span><strong>15 boxes or hampers</strong></li>
+            <li><span>Lead Time</span><strong>48 hrs standard · 5 days custom</strong></li>
+            <li><span>Packaging</span><strong>Custom ribbon &amp; brand card</strong></li>
+            <li><span>Dietary Care</span><strong>100% eggless batches available</strong></li>
+          </ul>
         </div>
 
-        <div class="tabs-header reveal">
-          <button type="button" class="tab-btn active" data-tab="bulkTab">Bulk &amp; Event Orders</button>
-          <button type="button" class="tab-btn" data-tab="collabTab">Business Collaboration</button>
-        </div>
+        <div class="bulk-form-wrap reveal">
+          <div class="tabs-header" role="tablist" aria-label="Enquiry type">
+            <button type="button" class="tab-btn active" data-tab="bulkTab" role="tab" aria-selected="true">Bulk &amp; Event Orders</button>
+            <button type="button" class="tab-btn" data-tab="collabTab" role="tab" aria-selected="false">Business Collaboration</button>
+          </div>
 
-        <div class="tab-panel active" id="bulkTab">
-          <form class="builder-card" id="bulkOrderForm" novalidate>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="bulkName">Your Name *</label>
-                <input type="text" id="bulkName" class="form-control" required placeholder="Full name" />
-                <span class="field-error"></span>
+          <div class="tab-panel active" id="bulkTab">
+            <form class="builder-card" id="bulkOrderForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="bulkName">Your Name *</label>
+                  <input type="text" id="bulkName" class="form-control" required placeholder="Full name" />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="bulkPhone">Phone / WhatsApp *</label>
+                  <input type="tel" id="bulkPhone" class="form-control" required placeholder="+91 98765 43210" />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="bulkEventType">Event Type *</label>
+                  <select id="bulkEventType" class="form-control">
+                    <option value="Wedding / Reception">Wedding / Reception</option>
+                    <option value="Corporate Event / Gifting">Corporate Event / Gifting</option>
+                    <option value="Birthday / Baby Shower">Birthday / Baby Shower</option>
+                    <option value="Festive Bulk Hamper">Festive Bulk Hamper</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="bulkQty">Estimated Boxes / Guests *</label>
+                  <input type="number" id="bulkQty" class="form-control" min="15" value="30" required />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="bulkDate">Event Date *</label>
+                  <input type="date" id="bulkDate" class="form-control" required />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="bulkBudget">Estimated Budget (₹)</label>
+                  <input type="text" id="bulkBudget" class="form-control" placeholder="e.g., ₹15,000 – ₹25,000" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label for="bulkNotes">Preferred Items &amp; Custom Branding Notes *</label>
+                  <textarea id="bulkNotes" class="form-control" rows="3" required placeholder="Tell us about flavours, eggless needs, or logo ribbons..."></textarea>
+                  <span class="field-error"></span>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="bulkPhone">Phone / WhatsApp *</label>
-                <input type="tel" id="bulkPhone" class="form-control" required placeholder="+91 98765 43210" />
-                <span class="field-error"></span>
+              <div style="margin-top:20px;">
+                <button type="submit" class="btn btn--whatsapp btn--block">Send Bulk Request via WhatsApp</button>
               </div>
-              <div class="form-group">
-                <label for="bulkEventType">Event Type *</label>
-                <select id="bulkEventType" class="form-control">
-                  <option value="Wedding / Reception">Wedding / Reception</option>
-                  <option value="Corporate Event / Gifting">Corporate Event / Gifting</option>
-                  <option value="Birthday / Baby Shower">Birthday / Baby Shower</option>
-                  <option value="Festive Bulk Hamper">Festive Bulk Hamper</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="bulkQty">Estimated Boxes / Guests *</label>
-                <input type="number" id="bulkQty" class="form-control" min="15" value="30" required />
-                <span class="field-error"></span>
-              </div>
-              <div class="form-group">
-                <label for="bulkDate">Event Date *</label>
-                <input type="date" id="bulkDate" class="form-control" required />
-                <span class="field-error"></span>
-              </div>
-              <div class="form-group">
-                <label for="bulkBudget">Estimated Budget (₹)</label>
-                <input type="text" id="bulkBudget" class="form-control" placeholder="e.g., ₹15,000 – ₹25,000" />
-              </div>
-              <div class="form-group form-group--full">
-                <label for="bulkNotes">Preferred Items &amp; Custom Branding Notes *</label>
-                <textarea id="bulkNotes" class="form-control" rows="3" required placeholder="Tell us about flavours, eggless needs, or logo ribbons..."></textarea>
-                <span class="field-error"></span>
-              </div>
-            </div>
-            <div style="margin-top:20px;">
-              <button type="submit" class="btn btn--whatsapp btn--block">Send Bulk Request via WhatsApp</button>
-            </div>
-          </form>
-        </div>
+            </form>
+          </div>
 
-        <div class="tab-panel" id="collabTab">
-          <form class="builder-card" id="collabForm" novalidate>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="collabName">Contact Person *</label>
-                <input type="text" id="collabName" class="form-control" required placeholder="Your name" />
-                <span class="field-error"></span>
+          <div class="tab-panel" id="collabTab">
+            <form class="builder-card" id="collabForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="collabName">Contact Person *</label>
+                  <input type="text" id="collabName" class="form-control" required placeholder="Your name" />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="collabBusiness">Business / Brand Name *</label>
+                  <input type="text" id="collabBusiness" class="form-control" required placeholder="Café, boutique, or agency name" />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="collabEmail">Email Address *</label>
+                  <input type="email" id="collabEmail" class="form-control" required placeholder="you@company.com" />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="collabPhone">Phone / WhatsApp *</label>
+                  <input type="tel" id="collabPhone" class="form-control" required placeholder="+91 98765 43210" />
+                  <span class="field-error"></span>
+                </div>
+                <div class="form-group form-group--full">
+                  <label for="collabType">Collaboration Type *</label>
+                  <select id="collabType" class="form-control">
+                    <option value="Café Wholesale Supply">Café / Restaurant Wholesale Supply</option>
+                    <option value="Corporate Gifting Partner">Corporate Gifting Partnership</option>
+                    <option value="Event Planner Tie-Up">Event Planner / Wedding Studio Tie-Up</option>
+                    <option value="Creator / Pop-Up Collaboration">Creator / Pop-Up Collaboration</option>
+                  </select>
+                </div>
+                <div class="form-group form-group--full">
+                  <label for="collabNotes">Proposal Details *</label>
+                  <textarea id="collabNotes" class="form-control" rows="3" required placeholder="Share your monthly volume, pop-up dates, or partnership idea..."></textarea>
+                  <span class="field-error"></span>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="collabBusiness">Business / Brand Name *</label>
-                <input type="text" id="collabBusiness" class="form-control" required placeholder="Café, boutique, or agency name" />
-                <span class="field-error"></span>
+              <div style="margin-top:20px;">
+                <button type="submit" class="btn btn--primary btn--block">Submit Collaboration via WhatsApp</button>
               </div>
-              <div class="form-group">
-                <label for="collabEmail">Email Address *</label>
-                <input type="email" id="collabEmail" class="form-control" required placeholder="you@company.com" />
-                <span class="field-error"></span>
-              </div>
-              <div class="form-group">
-                <label for="collabPhone">Phone / WhatsApp *</label>
-                <input type="tel" id="collabPhone" class="form-control" required placeholder="+91 98765 43210" />
-                <span class="field-error"></span>
-              </div>
-              <div class="form-group form-group--full">
-                <label for="collabType">Collaboration Type *</label>
-                <select id="collabType" class="form-control">
-                  <option value="Café Wholesale Supply">Café / Restaurant Wholesale Supply</option>
-                  <option value="Corporate Gifting Partner">Corporate Gifting Partnership</option>
-                  <option value="Event Planner Tie-Up">Event Planner / Wedding Studio Tie-Up</option>
-                  <option value="Creator / Pop-Up Collaboration">Creator / Pop-Up Collaboration</option>
-                </select>
-              </div>
-              <div class="form-group form-group--full">
-                <label for="collabNotes">Proposal Details *</label>
-                <textarea id="collabNotes" class="form-control" rows="3" required placeholder="Share your monthly volume, pop-up dates, or partnership idea..."></textarea>
-                <span class="field-error"></span>
-              </div>
-            </div>
-            <div style="margin-top:20px;">
-              <button type="submit" class="btn btn--primary btn--block">Submit Collaboration via WhatsApp</button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -338,96 +380,104 @@
     <!-- About Us -->
     <section class="section" id="about">
       <div class="container about-grid">
-        <div class="about-image reveal">
-          <img src="assets/images/hero-bakery.jpg" alt="Inside Mini's Bakery artisan kitchen" />
-        </div>
-        <div class="reveal">
+        <figure class="about-image reveal">
+          <img src="assets/images/pastry-macarons-tarts.jpg" alt="Parisian macarons and fresh berry tarts crafted in Mini's Bakery kitchen" width="760" height="760" />
+        </figure>
+        <div class="about-copy reveal">
           <h2 class="section-title">Baked in Small Batches, Remembered for Years</h2>
-          <p style="margin-bottom:14px;color:var(--choco-700);">
-            Founded by pastry chef Mini Sharma, <strong>Mini's Bakery</strong> began with a simple belief: celebrations deserve real butter, single-origin Belgian chocolate, seasonal fruit compotes, and zero shortcuts.
+          <p>
+            Founded by pastry chef Mini Sharma, <strong>Mini's Bakery</strong> began with an uncompromising kitchen rule: celebrations deserve cultured butter, single-origin Belgian couverture, house-simmered fruit compotes, and zero artificial shortcuts.
           </p>
-          <p style="color:var(--choco-700);">
-            Every cake, cupcake, and hamper is piped and packed by hand in our studio kitchen—bringing together delicate pastel aesthetics and rich, comforting flavours.
-          </p>
-          <div class="about-stats">
-            <div class="stat-box">
-              <strong>1,200+</strong>
-              <span>Custom Cakes</span>
+          <blockquote class="founder-quote">
+            “A great cake should quiet the table for a moment—first when it arrives, and again on the very first forkful.”
+            <cite>— Mini Sharma, Founder &amp; Head Pastry Chef</cite>
+          </blockquote>
+          <dl class="about-ledger">
+            <div>
+              <dt>1,200+</dt>
+              <dd>Custom Celebration Cakes</dd>
             </div>
-            <div class="stat-box">
-              <strong>100%</strong>
-              <span>Real Couverture</span>
+            <div>
+              <dt>70% Cocoa</dt>
+              <dd>Belgian Couverture Only</dd>
             </div>
-            <div class="stat-box">
-              <strong>4.9 ★</strong>
-              <span>Client Rating</span>
+            <div>
+              <dt>4.9 / 5</dt>
+              <dd>Verified Client Rating</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
     </section>
 
-    <!-- Testimonials -->
-    <section class="section section--pink" id="testimonials">
+    <!-- Client Testimonials -->
+    <section class="section section--rose" id="testimonials">
       <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Loved by Dessert Lovers</h2>
-          <p class="section-subtitle">Real stories from birthdays, weddings, and weekend cravings.</p>
+        <div class="section-head-split reveal">
+          <div>
+            <h2 class="section-title">Loved by Dessert Lovers</h2>
+          </div>
+          <p class="section-subtitle">
+            Notes from birthdays, weddings, corporate milestones, and weekend coffee tables across Bengaluru.
+          </p>
         </div>
         <div class="testimonial-grid" id="testimonialGrid"></div>
       </div>
     </section>
 
-    <!-- FAQs -->
+    <!-- FAQs & Sweet Club Split -->
     <section class="section" id="faqs">
-      <div class="container">
-        <div class="section-header reveal">
+      <div class="container faq-club-grid">
+        <div class="faq-sidebar reveal">
           <h2 class="section-title">Frequently Asked Questions</h2>
-        </div>
-        <div class="faq-list" id="faqList"></div>
-      </div>
-    </section>
+          <p class="section-subtitle" style="margin-bottom:28px;">
+            Everything to know about lead times, eggless craft, delivery zones, and bulk pricing.
+          </p>
 
-    <!-- Newsletter -->
-    <section class="section section--cream" style="padding-top:20px;">
-      <div class="container">
-        <div class="newsletter-box reveal">
-          <h2 class="section-title" style="color:var(--cream-50);">Get Seasonal Menus &amp; Secret Coupon Drops</h2>
-          <p style="color:var(--cream-200);max-width:520px;margin:0 auto;">Join our bakery insiders list for early access to festive hampers and subscriber-only treats.</p>
-          <form class="newsletter-form" id="newsletterForm" novalidate>
-            <input type="email" id="newsletterEmail" placeholder="Enter your email address..." aria-label="Email address" required />
-            <button type="submit" class="btn btn--pink">Join Club</button>
-          </form>
-          <p id="newsletterMsg" style="margin-top:12px;font-size:0.86rem;color:var(--pink-200);min-height:20px;"></p>
+          <div class="newsletter-box">
+            <h3>Join the Sweet Club</h3>
+            <p>Receive seasonal menu drops, festive hamper previews, and subscriber-only treat codes.</p>
+            <form class="newsletter-form" id="newsletterForm" novalidate>
+              <input type="email" id="newsletterEmail" placeholder="Enter your email address..." aria-label="Email address" required />
+              <button type="submit" class="btn btn--pink">Join Club</button>
+            </form>
+            <p id="newsletterMsg" class="newsletter-status" aria-live="polite"></p>
+          </div>
         </div>
+
+        <div class="faq-list reveal" id="faqList"></div>
       </div>
     </section>
   </main>
 
-  <!-- Contact & Footer -->
-  <footer class="section section--choco" id="contact" style="padding-bottom:36px;">
+  <!-- Contact & Architectural Footer -->
+  <footer class="section section--choco" id="contact">
     <div class="container">
-      <div class="section-header" style="margin-bottom:36px;">
-        <h2 class="section-title">Contact Mini's Bakery</h2>
+      <div class="footer-head">
+        <div>
+          <h2 class="section-title">Visit or Say Hello</h2>
+          <p class="section-subtitle">Drop by our Rose Garden studio or message our WhatsApp concierge for custom enquiries.</p>
+        </div>
+        <a href="#custom-cake" class="btn btn--pink">Start Custom Order</a>
       </div>
 
       <div class="contact-grid">
         <div class="contact-card">
-          <h4>Studio Address</h4>
+          <h3>Studio Address</h3>
           <p data-config="address">24 Blossom Lane, Rose Garden Enclave, Bengaluru 560001</p>
         </div>
         <div class="contact-card">
-          <h4>Opening Hours</h4>
-          <p data-config="hours">Tue – Sun: 9:00 AM – 9:00 PM</p>
+          <h3>Opening Hours</h3>
+          <p data-config="hours">Tue – Sun: 9:00 AM – 9:00 PM (Mon: Custom Orders Only)</p>
         </div>
         <div class="contact-card">
-          <h4>Call &amp; WhatsApp</h4>
+          <h3>Call &amp; WhatsApp</h3>
           <p><a href="#" id="contactPhoneLink" data-config="displayPhone">+91 98765 43210</a></p>
           <p><a href="#" id="contactEmailLink" data-config="email">hello@minisbakeryworld.com</a></p>
         </div>
         <div class="contact-card">
-          <h4>Follow Our Kitchen</h4>
-          <div style="display:flex;gap:14px;margin-top:8px;">
+          <h3>Follow Our Kitchen</h3>
+          <div class="social-links">
             <a id="socialIg" href="#" target="_blank" rel="noopener">Instagram</a>
             <a id="socialFb" href="#" target="_blank" rel="noopener">Facebook</a>
             <a id="socialPin" href="#" target="_blank" rel="noopener">Pinterest</a>
@@ -439,7 +489,7 @@
         <p>&copy; <span id="currentYear"></span> <span data-config="businessName">Mini's Bakery</span> — "<span data-config="tagline">Little Bites, Big Happiness.</span>"</p>
         <div class="footer-links">
           <a href="#catalogue">Menu</a>
-          <a href="#custom-cake">Custom Cakes</a>
+          <a href="#custom-cake">Custom Studio</a>
           <a href="#hampers">Hampers</a>
           <a href="#bulk-collab">Wholesale</a>
           <a href="#faqs">FAQs</a>
@@ -454,22 +504,26 @@
     <div class="drawer-panel" role="dialog" aria-label="Wishlist">
       <div class="drawer-header">
         <h3>Your Wishlist</h3>
-        <button class="icon-btn" data-close-drawer="wishlistDrawer" aria-label="Close wishlist">&times;</button>
+        <button type="button" class="icon-btn" data-close-drawer="wishlistDrawer" aria-label="Close wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="drawer-body" id="wishlistItems"></div>
       <div class="drawer-footer">
-        <button class="btn btn--outline btn--block" id="clearWishlistBtn">Clear Wishlist</button>
+        <button type="button" class="btn btn--outline btn--block" id="clearWishlistBtn">Clear Wishlist</button>
       </div>
     </div>
   </div>
 
-  <!-- Shopping Cart Drawer -->
+  <!-- Shopping Bag Drawer -->
   <div class="drawer" id="cartDrawer" aria-hidden="true">
     <div class="drawer-backdrop" data-close-drawer="cartDrawer"></div>
-    <div class="drawer-panel" role="dialog" aria-label="Shopping Cart">
+    <div class="drawer-panel" role="dialog" aria-label="Shopping Bag">
       <div class="drawer-header">
         <h3>Your Bakery Bag</h3>
-        <button class="icon-btn" data-close-drawer="cartDrawer" aria-label="Close cart">&times;</button>
+        <button type="button" class="icon-btn" data-close-drawer="cartDrawer" aria-label="Close bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="drawer-body" id="cartItems"></div>
       <div class="drawer-footer">
@@ -490,7 +544,9 @@
     <div class="modal-dialog" role="dialog" aria-label="Checkout">
       <div class="modal-header">
         <h3>Complete Your Order</h3>
-        <button class="icon-btn" data-close-modal="checkoutModal" aria-label="Close checkout">&times;</button>
+        <button type="button" class="icon-btn" data-close-modal="checkoutModal" aria-label="Close checkout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <form id="checkoutForm" novalidate>
         <div class="form-grid">
@@ -539,7 +595,7 @@
             <input type="text" id="custNotes" class="form-control" placeholder="Optional instructions..." />
           </div>
         </div>
-        <div id="checkoutSummaryBox" style="margin:18px 0;padding:14px;background:var(--cream-100);border-radius:var(--radius-sm);font-size:0.9rem;"></div>
+        <div id="checkoutSummaryBox" class="checkout-summary-box"></div>
         <button type="submit" class="btn btn--whatsapp btn--block">Place Order via WhatsApp</button>
       </form>
     </div>
@@ -550,21 +606,23 @@
     <div class="modal-backdrop" data-close-modal="confirmModal"></div>
     <div class="modal-dialog" role="dialog" aria-label="Order Ready">
       <div class="modal-header">
-        <h3>Order Ready for WhatsApp!</h3>
-        <button class="icon-btn" data-close-modal="confirmModal" aria-label="Close">&times;</button>
+        <h3>Order Ready for WhatsApp</h3>
+        <button type="button" class="icon-btn" data-close-modal="confirmModal" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
-      <p style="margin-bottom:14px;color:var(--choco-700);">Your order summary has been prepared. If WhatsApp didn't open automatically, click below or copy the message:</p>
-      <pre id="confirmPreview" style="white-space:pre-wrap;background:var(--cream-100);padding:14px;border-radius:var(--radius-sm);font-size:0.84rem;max-height:240px;overflow:auto;margin-bottom:16px;"></pre>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <p class="confirm-note">Your order summary has been prepared. If WhatsApp did not open automatically, use the button below or copy the text:</p>
+      <pre id="confirmPreview" class="confirm-preview"></pre>
+      <div class="confirm-actions">
         <a id="confirmWaLink" href="#" target="_blank" rel="noopener" class="btn btn--whatsapp" style="flex:1;">Open WhatsApp</a>
         <button type="button" id="copyOrderBtn" class="btn btn--outline" style="flex:1;">Copy Order Text</button>
       </div>
     </div>
   </div>
 
-  <!-- Floating WhatsApp Button -->
+  <!-- Floating WhatsApp Concierge -->
   <a href="#" id="floatingWaBtn" class="floating-wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.08c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5.01-4.37-5.16-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .41.01.59.01.19 0 .44-.07.69.53.24.6.83 2.09.9 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.39-.45.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.76-.89.96-1.19.2-.3.41-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.36.08.13.08.76-.16 1.44Z"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.08c-.24.68-1.41 1.3-1.95 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5.01-4.37-5.16-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .41.01.59.01.19 0 .44-.07.69.53.24.6.83 2.09.9 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.39-.45.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.76-.89.96-1.19.2-.3.41-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.36.08.13.08.76-.16 1.44Z"/></svg>
   </a>
 
   <!-- Toast Container -->

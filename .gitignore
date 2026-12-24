@@ -1,11 +1,18 @@
-# Ignore agent & skill configuration files
+# Ignore agent, skill & local dev tooling files
 .agents/
 .agent/
 _agents/
 _agent/
 .impeccable/
+.cursor/
+.github/
+project-context/
+node_modules/
+package.json
+package-lock.json
 skills-lock.json
 AGENTS.md
+CLAUDE.md
 GEMINI.md
 
 # OS / Editor junk
